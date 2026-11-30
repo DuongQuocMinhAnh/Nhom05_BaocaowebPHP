@@ -27,7 +27,7 @@
                                     <div class="d-flex align-items-center gap-3">
                                         <img src="<?= view_escape($item['image'] ?? '') ?>" alt="" width="76" height="88" class="rounded">
                                         <div>
-                                            <a class="text-dark text-decoration-none fw-semibold" href="/product?id=<?= (int)$item['product_id'] ?>">
+                                            <a class="text-dark text-decoration-none fw-semibold" href="?action=detail&id=<?= (int)$item['product_id'] ?>">
                                             <?= view_escape($item['name']) ?>
                                             </a>
                                             <div class="small text-secondary text-muted-soft mt-1">Màu: <?= view_escape($item['color']) ?> · Size: <?= view_escape($item['size']) ?>
@@ -40,7 +40,7 @@
                                 <td>
                                 <?= number_format((float)$item['price'],0,',','.') ?>₫</td>
                                 <td>
-                                    <form action="/cart/update" method="post" class="d-flex gap-2">
+                                    <form action="?action=update_cart" method="post" class="d-flex gap-2">
                                         <input type="hidden" name="variant_id" value="<?= (int)$item['variant_id'] ?>">
                                         <label class="visually-hidden" for="qty-<?= (int)$item['variant_id'] ?>">Số lượng <?= view_escape($item['name']) ?>
                                         </label>
@@ -54,7 +54,7 @@
                                 <td class="fw-bold">
                                 <?= number_format((float)$item['price'] * (int)$item['quantity'],0,',','.') ?>₫</td>
                                 <td>
-                                    <form action="/cart/remove" method="post">
+                                    <form action="?action=remove_cart" method="post">
                                         <input type="hidden" name="variant_id" value="<?= (int)$item['variant_id'] ?>">
                                         <button class="btn btn-link text-secondary text-muted-soft p-1" type="submit" aria-label="Xóa <?= view_escape($item['name']) ?>">
                                         <span aria-hidden="true">×</span>
@@ -66,7 +66,7 @@
                         </tbody>
                     </table>
                 </div>
-                <a href="/collection" class="text-dark small">
+                <a href="?action=collection" class="text-dark small">
                 <span class="me-2" aria-hidden="true">←</span>Tiếp tục mua sắm</a>
             </div>
             <div class="col-lg-4">
@@ -89,7 +89,7 @@
                         <span class="text-danger brand-red-text">
                         <?= number_format((float)($total ?? $subtotal ?? 0),0,',','.') ?>₫</span>
                     </div>
-                    <a class="btn btn-danger brand-red-button btn-wine btn-lg w-100" href="/checkout">Tiến hành thanh toán <span class="ms-2" aria-hidden="true">→</span>
+                    <a class="btn btn-danger brand-red-button btn-wine btn-lg w-100" href="?action=checkout">Tiến hành thanh toán <span class="ms-2" aria-hidden="true">→</span>
                     </a>
                     <p class="small text-secondary text-muted-soft mt-3 mb-0">
                         <span class="me-1" aria-hidden="true">✓</span>Thông tin đặt hàng được bảo mật.</p>
@@ -101,7 +101,7 @@
             <span class="fs-1 text-muted" aria-hidden="true">👜</span>
             <h2 class="h4 mt-3">Giỏ hàng đang trống</h2>
             <p class="text-secondary text-muted-soft">Bắt đầu với món đồ khiến bạn vui hôm nay.</p>
-            <a href="/collection" class="btn btn-danger brand-red-button btn-wine rounded-pill px-4">Khám phá sản phẩm</a>
+            <a href="?action=collection" class="btn btn-danger brand-red-button btn-wine rounded-pill px-4">Khám phá sản phẩm</a>
         </div>
         <?php endif; ?>
     </div>

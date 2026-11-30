@@ -7,9 +7,9 @@ include __DIR__ . '/../layouts/header.php'; ?>
         <div class="row g-4">
             <div class="col-lg-3 col-xl-2">
                 <aside class="admin-sidebar bg-dark text-white p-3 rounded-3">
-                    <a class="d-block text-decoration-none fw-bold text-white mb-4" href="/admin/dashboard">FASHIONSHOP<small class="d-block text-white-50">QUẢN TRỊ CỬA HÀNG</small>
+                    <a class="d-block text-decoration-none fw-bold text-white mb-4" href="?action=admin_dashboard">FASHIONSHOP<small class="d-block text-white-50">QUẢN TRỊ CỬA HÀNG</small>
                     </a>
-                    <?php $adminItems = [['key' => 'dashboard', 'url' => '/admin/dashboard', 'label' => 'Tổng quan', 'icon' => '▦'], ['key' => 'products', 'url' => '/admin/products', 'label' => 'Sản phẩm', 'icon' => '□'], ['key' => 'variants', 'url' => '/admin/variants', 'label' => 'Biến thể & tồn kho', 'icon' => '◉'], ['key' => 'orders', 'url' => '/admin/orders', 'label' => 'Đơn hàng', 'icon' => '▤']]; ?>
+                    <?php $adminItems = [['key' => 'dashboard', 'url' => '?action=admin_dashboard', 'label' => 'Tổng quan', 'icon' => '▦'], ['key' => 'products', 'url' => '?action=admin_products', 'label' => 'Sản phẩm', 'icon' => '□'], ['key' => 'variants', 'url' => '?action=admin_variants', 'label' => 'Biến thể & tồn kho', 'icon' => '◉'], ['key' => 'orders', 'url' => '?action=admin_orders', 'label' => 'Đơn hàng', 'icon' => '▤']]; ?>
                     <nav class="nav flex-column" aria-label="Điều hướng quản trị">
                         <?php foreach ($adminItems as $item): ?>
                             <a class="nav-link text-white <?= ($activeAdmin ?? '') === $item['key'] ? 'active' : '' ?>" href="<?= view_escape($item['url']) ?>">
@@ -21,8 +21,8 @@ include __DIR__ . '/../layouts/header.php'; ?>
                         <?php endforeach; ?>
                     </nav>
                     <hr class="border-light border-opacity-25">
-                    <a class="d-block text-white text-decoration-none" href="/" target="_blank" rel="noopener">Xem cửa hàng</a>
-                    <form action="/logout" method="post" class="mt-3">
+                    <a class="d-block text-white text-decoration-none" href="?action=home" target="_blank" rel="noopener">Xem cửa hàng</a>
+                    <form action="?action=logout" method="post" class="mt-3">
                         <button class="btn btn-sm btn-outline-light w-100" type="submit">Đăng xuất</button>
                     </form>
                 </aside>
@@ -34,7 +34,7 @@ include __DIR__ . '/../layouts/header.php'; ?>
                         <h1 class="h2 mb-1">Tổng quan</h1>
                         <p class="text-secondary text-muted-soft mb-0">Theo dõi hoạt động cửa hàng của bạn.</p>
                     </div>
-                    <form action="/admin/dashboard" method="get" class="d-flex gap-2 mt-3 mt-md-0">
+                    <form action="?action=admin_dashboard" method="get" class="d-flex gap-2 mt-3 mt-md-0">
                         <label for="report-month" class="visually-hidden">Tháng thống kê</label>
                         <input id="report-month" class="form-control" type="month" name="month" value="<?= view_escape($selectedMonth ?? date('Y-m')) ?>">
                         <button class="btn btn-danger brand-red-button btn-wine" type="submit">Xem báo cáo</button>
@@ -87,10 +87,10 @@ include __DIR__ . '/../layouts/header.php'; ?>
                         <section class="card shadow-sm border-0 admin-card rounded-4 p-4 h-100">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h2 class="h5 mb-0">Đơn hàng gần đây</h2>
-                                <a href="/admin/orders" class="small text-danger brand-red-text">Tất cả</a>
+                                <a href="?action=admin_orders" class="small text-danger brand-red-text">Tất cả</a>
                             </div>
                             <?php foreach (($recentOrders ?? []) as $order): ?>
-                                <a href="/admin/orders/detail?id=<?= (int)$order['id'] ?>" class="d-flex justify-content-between align-items-center py-3 border-top text-decoration-none text-dark">
+                                <a href="?action=admin_order_detail&id=<?= (int)$order['id'] ?>" class="d-flex justify-content-between align-items-center py-3 border-top text-decoration-none text-dark">
                                     <div>
                                         <div class="fw-semibold">#<?= (int)$order['id'] ?> · <?= view_escape($order['customer_name']) ?>
                                         </div>

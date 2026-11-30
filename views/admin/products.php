@@ -4,9 +4,9 @@
         <div class="row g-4">
             <div class="col-lg-3 col-xl-2">
                 <aside class="admin-sidebar bg-dark text-white p-3 rounded-3">
-                    <a class="d-block text-decoration-none fw-bold text-white mb-4" href="/admin/dashboard">FASHIONSHOP<small class="d-block text-white-50">QUẢN TRỊ CỬA HÀNG</small>
+                    <a class="d-block text-decoration-none fw-bold text-white mb-4" href="?action=admin_dashboard">FASHIONSHOP<small class="d-block text-white-50">QUẢN TRỊ CỬA HÀNG</small>
                     </a>
-                    <?php $adminItems = [['key'=>'dashboard','url'=>'/admin/dashboard','label'=>'Tổng quan','icon'=>'▦'],['key'=>'products','url'=>'/admin/products','label'=>'Sản phẩm','icon'=>'□'],['key'=>'variants','url'=>'/admin/variants','label'=>'Biến thể & tồn kho','icon'=>'◉'],['key'=>'orders','url'=>'/admin/orders','label'=>'Đơn hàng','icon'=>'▤']]; ?>
+                    <?php $adminItems = [['key'=>'dashboard','url'=>'?action=admin_dashboard','label'=>'Tổng quan','icon'=>'▦'],['key'=>'products','url'=>'?action=admin_products','label'=>'Sản phẩm','icon'=>'□'],['key'=>'variants','url'=>'?action=admin_variants','label'=>'Biến thể & tồn kho','icon'=>'◉'],['key'=>'orders','url'=>'?action=admin_orders','label'=>'Đơn hàng','icon'=>'▤']]; ?>
                     <nav class="nav flex-column" aria-label="Điều hướng quản trị">
                         <?php foreach ($adminItems as $item): ?>
                         <a class="nav-link text-white <?= ($activeAdmin ?? '') === $item['key'] ? 'active' : '' ?>" href="<?= view_escape($item['url']) ?>">
@@ -18,8 +18,8 @@
                         <?php endforeach; ?>
                     </nav>
                     <hr class="border-light border-opacity-25">
-                    <a class="d-block text-white text-decoration-none" href="/" target="_blank" rel="noopener">Xem cửa hàng</a>
-                    <form action="/logout" method="post" class="mt-3">
+                    <a class="d-block text-white text-decoration-none" href="?action=home" target="_blank" rel="noopener">Xem cửa hàng</a>
+                    <form action="?action=logout" method="post" class="mt-3">
                         <button class="btn btn-sm btn-outline-light w-100" type="submit">Đăng xuất</button>
                     </form>
                 </aside>
@@ -44,7 +44,7 @@
                         <h2 class="h5 mb-3">
                             <?= !empty($editingProduct)?'Cập nhật sản phẩm':'Thông tin sản phẩm mới' ?>
                         </h2>
-                        <form action="/admin/products/save" method="post" enctype="multipart/form-data" id="product-form">
+                        <form action="?action=admin_products_save" method="post" enctype="multipart/form-data" id="product-form">
                             <?= !empty($csrfToken) ? '<input type="hidden" name="csrf_token" value="'.view_escape($csrfToken).'">' : '' ?>
                             <input type="hidden" name="id" value="<?= (int)($editingProduct['id'] ?? 0) ?>">
                             <div class="row g-3">
@@ -82,14 +82,14 @@
                                 </div>
                                 <div class="col-12">
                                     <button class="btn btn-danger brand-red-button btn-wine" type="submit">Lưu sản phẩm</button>
-                                    <a class="btn btn-outline-secondary ms-2" href="/admin/products">Hủy</a>
+                                    <a class="btn btn-outline-secondary ms-2" href="?action=admin_products">Hủy</a>
                                 </div>
                             </div>
                         </form>
                     </section>
                 </div>
                 <section class="card shadow-sm border-0 admin-card rounded-4 p-3 p-lg-4">
-                    <form action="/admin/products" method="get" class="row g-2 mb-3">
+                    <form action="?action=admin_products" method="get" class="row g-2 mb-3">
                         <div class="col-sm-6 col-lg-4">
                             <label for="product-search" class="visually-hidden">Tìm sản phẩm</label>
                             <input id="product-search" class="form-control" type="search" name="q" value="<?= view_escape($filters['q'] ?? '') ?>" placeholder="Tìm theo tên">
@@ -150,13 +150,13 @@
                                     </td>
                                     <td>
                                         <div class="d-flex gap-2">
-                                            <a class="btn btn-sm btn-outline-secondary" href="/admin/products?edit=<?= (int)$product['id'] ?>" aria-label="Sửa <?= view_escape($product['name']) ?>">
+                                            <a class="btn btn-sm btn-outline-secondary" href="?action=admin_products&edit=<?= (int)$product['id'] ?>" aria-label="Sửa <?= view_escape($product['name']) ?>">
                                             <span aria-hidden="true">✎</span>
                                             </a>
-                                            <a class="btn btn-sm btn-outline-danger brand-outline-button" href="/admin/variants?product_id=<?= (int)$product['id'] ?>" aria-label="Quản lý biến thể">
+                                            <a class="btn btn-sm btn-outline-danger brand-outline-button" href="?action=admin_variants&product_id=<?= (int)$product['id'] ?>" aria-label="Quản lý biến thể">
                                             <span aria-hidden="true">◉</span>
                                             </a>
-                                            <form action="/admin/products/delete" method="post" data-confirm="Xóa sản phẩm này?">
+                                            <form action="?action=admin_products_delete" method="post" data-confirm="Xóa sản phẩm này?">
                                                 <input type="hidden" name="id" value="<?= (int)$product['id'] ?>">
                                                 <button class="btn btn-sm btn-outline-danger brand-outline-button" type="submit" aria-label="Xóa <?= view_escape($product['name']) ?>">
                                                 <span aria-hidden="true">×</span>

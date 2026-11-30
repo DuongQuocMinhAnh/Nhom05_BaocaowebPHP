@@ -1,0 +1,9 @@
+RewriteEngine On
+RewriteBase /Nhom05_BaocaowebPHP/
+
+# Nếu file hoặc thư mục thực tế tồn tại thì không rewrite
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Rewrite tất cả về index.php kèm route
+RewriteRule ^(.*)$ index.php?route=$1 [QSA,L]

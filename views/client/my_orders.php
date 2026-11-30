@@ -44,7 +44,7 @@
                                 </span>
                             </td>
                             <td class="text-end text-nowrap">
-                                <a class="btn btn-outline-danger brand-outline-button btn-outline-wine btn-sm" href="/my-orders/detail?id=<?= (int)$order['id'] ?>">Xem chi tiết</a>
+                                <a class="btn btn-outline-danger brand-outline-button btn-outline-wine btn-sm" href="?action=my_orders&id=<?= (int)$order['id'] ?>">Xem chi tiết</a>
                             </td>
                         </tr>
                         <?php endforeach; ?>
@@ -56,7 +56,7 @@
         <div class="text-center py-5 bg-light rounded-3">
             <span class="fs-1 text-muted" aria-hidden="true">□</span>
             <h2 class="h4 mt-3">Bạn chưa có đơn hàng</h2>
-            <a href="/collection" class="btn btn-danger brand-red-button btn-wine mt-2">Bắt đầu mua sắm</a>
+            <a href="?action=collection" class="btn btn-danger brand-red-button btn-wine mt-2">Bắt đầu mua sắm</a>
         </div>
         <?php endif; ?>
     </div>

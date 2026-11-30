@@ -4,9 +4,9 @@
         <div class="row g-4">
             <div class="col-lg-3 col-xl-2">
                 <aside class="admin-sidebar bg-dark text-white p-3 rounded-3">
-                    <a class="d-block text-decoration-none fw-bold text-white mb-4" href="/admin/dashboard">FASHIONSHOP<small class="d-block text-white-50">QUẢN TRỊ CỬA HÀNG</small>
+                    <a class="d-block text-decoration-none fw-bold text-white mb-4" href="?action=admin_dashboard">FASHIONSHOP<small class="d-block text-white-50">QUẢN TRỊ CỬA HÀNG</small>
                     </a>
-                    <?php $adminItems = [['key'=>'dashboard','url'=>'/admin/dashboard','label'=>'Tổng quan','icon'=>'▦'],['key'=>'products','url'=>'/admin/products','label'=>'Sản phẩm','icon'=>'□'],['key'=>'variants','url'=>'/admin/variants','label'=>'Biến thể & tồn kho','icon'=>'◉'],['key'=>'orders','url'=>'/admin/orders','label'=>'Đơn hàng','icon'=>'▤']]; ?>
+                    <?php $adminItems = [['key'=>'dashboard','url'=>'?action=admin_dashboard','label'=>'Tổng quan','icon'=>'▦'],['key'=>'products','url'=>'?action=admin_products','label'=>'Sản phẩm','icon'=>'□'],['key'=>'variants','url'=>'?action=admin_variants','label'=>'Biến thể & tồn kho','icon'=>'◉'],['key'=>'orders','url'=>'?action=admin_orders','label'=>'Đơn hàng','icon'=>'▤']]; ?>
                     <nav class="nav flex-column" aria-label="Điều hướng quản trị">
                         <?php foreach ($adminItems as $item): ?>
                         <a class="nav-link text-white <?= ($activeAdmin ?? '') === $item['key'] ? 'active' : '' ?>" href="<?= view_escape($item['url']) ?>">
@@ -18,14 +18,14 @@
                         <?php endforeach; ?>
                     </nav>
                     <hr class="border-light border-opacity-25">
-                    <a class="d-block text-white text-decoration-none" href="/" target="_blank" rel="noopener">Xem cửa hàng</a>
-                    <form action="/logout" method="post" class="mt-3">
+                    <a class="d-block text-white text-decoration-none" href="?action=home" target="_blank" rel="noopener">Xem cửa hàng</a>
+                    <form action="?action=logout" method="post" class="mt-3">
                         <button class="btn btn-sm btn-outline-light w-100" type="submit">Đăng xuất</button>
                     </form>
                 </aside>
             </div>
             <div class="col-lg-9 col-xl-10">
-                <a class="small text-secondary text-muted-soft text-decoration-none" href="/admin/orders">
+                <a class="small text-secondary text-muted-soft text-decoration-none" href="?action=admin_orders">
                 <span class="me-1" aria-hidden="true">←</span>Quay lại danh sách</a>
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mt-3 mb-4">
                     <div>
@@ -92,7 +92,7 @@
                         </section>
                         <section class="card shadow-sm border-0 admin-card rounded-4 p-4">
                             <h2 class="h5 mb-3">Cập nhật trạng thái</h2>
-                            <form action="/admin/orders/update-status" method="post" class="row g-3 align-items-end">
+                            <form action="?action=admin_order_detail" method="post" class="row g-3 align-items-end">
                                 <input type="hidden" name="id" value="<?= (int)($order['id'] ?? 0) ?>">
                                 <div class="col-md-5">
                                     <label class="form-label" for="order-detail-status">Trạng thái giao hàng</label>

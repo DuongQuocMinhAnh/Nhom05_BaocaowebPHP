@@ -203,7 +203,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
     // 4.1. Kiểm tra form Đăng ký (views/auth/register.php)
-    const formRegister = document.querySelector('form[action="/register"]');
+    const formRegister = document.querySelector('form#register-form') || document.querySelector('form[action*="register"]');
     if (formRegister) {
         formRegister.addEventListener('submit', function (event) {
             const inputEmail = formRegister.querySelector('input[name="email"]');
@@ -239,7 +239,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // 4.2. Kiểm tra form Thanh toán (views/client/checkout.php)
-    const formCheckout = document.querySelector('form[action="/checkout"]');
+    const formCheckout = document.querySelector('form#checkout-form') || document.querySelector('form[action*="checkout"]');
     if (formCheckout) {
         formCheckout.addEventListener('submit', function (event) {
             const inputName = formCheckout.querySelector('input[name="customer_name"]');

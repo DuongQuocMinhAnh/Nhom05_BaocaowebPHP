@@ -4,9 +4,9 @@
         <div class="row g-4">
             <div class="col-lg-3 col-xl-2">
                 <aside class="admin-sidebar bg-dark text-white p-3 rounded-3">
-                    <a class="d-block text-decoration-none fw-bold text-white mb-4" href="/admin/dashboard">FASHIONSHOP<small class="d-block text-white-50">QUẢN TRỊ CỬA HÀNG</small>
+                    <a class="d-block text-decoration-none fw-bold text-white mb-4" href="?action=admin_dashboard">FASHIONSHOP<small class="d-block text-white-50">QUẢN TRỊ CỬA HÀNG</small>
                     </a>
-                    <?php $adminItems = [['key'=>'dashboard','url'=>'/admin/dashboard','label'=>'Tổng quan','icon'=>'▦'],['key'=>'products','url'=>'/admin/products','label'=>'Sản phẩm','icon'=>'□'],['key'=>'variants','url'=>'/admin/variants','label'=>'Biến thể & tồn kho','icon'=>'◉'],['key'=>'orders','url'=>'/admin/orders','label'=>'Đơn hàng','icon'=>'▤']]; ?>
+                    <?php $adminItems = [['key'=>'dashboard','url'=>'?action=admin_dashboard','label'=>'Tổng quan','icon'=>'▦'],['key'=>'products','url'=>'?action=admin_products','label'=>'Sản phẩm','icon'=>'□'],['key'=>'variants','url'=>'?action=admin_variants','label'=>'Biến thể & tồn kho','icon'=>'◉'],['key'=>'orders','url'=>'?action=admin_orders','label'=>'Đơn hàng','icon'=>'▤']]; ?>
                     <nav class="nav flex-column" aria-label="Điều hướng quản trị">
                         <?php foreach ($adminItems as $item): ?>
                         <a class="nav-link text-white <?= ($activeAdmin ?? '') === $item['key'] ? 'active' : '' ?>" href="<?= view_escape($item['url']) ?>">
@@ -18,8 +18,8 @@
                         <?php endforeach; ?>
                     </nav>
                     <hr class="border-light border-opacity-25">
-                    <a class="d-block text-white text-decoration-none" href="/" target="_blank" rel="noopener">Xem cửa hàng</a>
-                    <form action="/logout" method="post" class="mt-3">
+                    <a class="d-block text-white text-decoration-none" href="?action=home" target="_blank" rel="noopener">Xem cửa hàng</a>
+                    <form action="?action=logout" method="post" class="mt-3">
                         <button class="btn btn-sm btn-outline-light w-100" type="submit">Đăng xuất</button>
                     </form>
                 </aside>
@@ -36,7 +36,7 @@
                 </div>
                 <?php endif; ?>
                 <section class="card shadow-sm border-0 admin-card rounded-4 p-3 p-lg-4">
-                    <form action="/admin/orders" method="get" class="row g-2 mb-4">
+                    <form action="?action=admin_orders" method="get" class="row g-2 mb-4">
                         <div class="col-md-3">
                             <label for="order-status" class="visually-hidden">Trạng thái giao hàng</label>
                             <select class="form-select" id="order-status" name="status">
@@ -112,7 +112,7 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <form action="/admin/orders/update-status" method="post" class="d-flex flex-wrap flex-xl-nowrap gap-2">
+                                        <form action="?action=admin_order_detail" method="post" class="d-flex flex-wrap flex-xl-nowrap gap-2">
                                             <input type="hidden" name="id" value="<?= (int)$order['id'] ?>">
                                             <label class="visually-hidden" for="status-<?= (int)$order['id'] ?>">Trạng thái giao hàng đơn #<?= (int)$order['id'] ?></label>
                                             <select class="form-select form-select-sm" id="status-<?= (int)$order['id'] ?>" name="status">
@@ -134,7 +134,7 @@
                                         </form>
                                     </td>
                                     <td>
-                                        <a class="btn btn-sm btn-outline-danger brand-outline-button" href="/admin/orders/detail?id=<?= (int)$order['id'] ?>">Xem</a>
+                                        <a class="btn btn-sm btn-outline-danger brand-outline-button" href="?action=admin_order_detail&id=<?= (int)$order['id'] ?>">Xem</a>
                                     </td>
                                 </tr>
                                 <?php endforeach; ?>

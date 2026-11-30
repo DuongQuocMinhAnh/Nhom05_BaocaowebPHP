@@ -17,15 +17,16 @@ class HomeController
         include __DIR__ . '/../views/client/home.php';
     }
 
-    // 2. Danh mục sản phẩm: lọc theo cat, sub hoặc từ khóa tìm kiếm q
+    // 2. Danh mục sản phẩm: lọc theo category, sub_category, keyword (hoặc q) và sắp xếp sort
     public function collection(): void
     {
-        $cat = $_GET['cat'] ?? null;
-        $sub = $_GET['sub'] ?? null;
-        $q   = $_GET['q'] ?? null;
+        $cat     = $_GET['category'] ?? $_GET['cat'] ?? null;
+        $sub     = $_GET['sub_category'] ?? $_GET['sub'] ?? null;
+        $keyword = $_GET['keyword'] ?? $_GET['q'] ?? null;
+        $sort    = $_GET['sort'] ?? null;
 
         $productModel = new ProductModel();
-        $products = $productModel->filterProducts($cat, $sub, $q);
+        $products = $productModel->filterProducts($cat, $sub, $keyword, $sort);
 
         include __DIR__ . '/../views/client/collection.php';
     }

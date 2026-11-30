@@ -8,7 +8,7 @@ include __DIR__ . '/../layouts/header.php';
     <div class="container">
         <div class="eyebrow small text-uppercase fw-bold text-danger brand-red-text mb-2">Chỉ còn một bước</div>
         <h1 class="display-5 mb-5">HOÀN TẤT ĐƠN HÀNG</h1>
-        <form action="/checkout/place-order" method="post" id="checkout-form" class="row g-4">
+        <form action="?action=place_order" method="post" id="checkout-form" class="row g-4">
             <?= !empty($csrfToken) ? '<input type="hidden" name="csrf_token" value="'.view_escape($csrfToken).'">' : '' ?>
             <div class="col-lg-7">
                 <div class="card shadow-sm border-0 admin-card rounded-4 p-4 p-lg-5">

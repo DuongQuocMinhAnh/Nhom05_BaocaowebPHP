@@ -4,10 +4,10 @@
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb small">
                 <li class="breadcrumb-item">
-                    <a href="/" class="text-secondary text-muted-soft">Trang chủ</a>
+                    <a href="?action=home" class="text-secondary text-muted-soft">Trang chủ</a>
                 </li>
                 <li class="breadcrumb-item">
-                    <a href="/collection?category=<?= rawurlencode($product['category'] ?? '') ?>" class="text-secondary text-muted-soft">
+                    <a href="?action=collection&category=<?= rawurlencode($product['category'] ?? '') ?>" class="text-secondary text-muted-soft">
                     <?= view_escape($product['category'] ?? 'Sản phẩm') ?>
                     </a>
                 </li>
@@ -39,7 +39,7 @@
                     <?= nl2br(view_escape($product['description'] ?? 'Mô tả chất liệu và phong cách sản phẩm.')) ?>
                 </p>
                 <hr class="my-4">
-                <form action="/cart/add" method="post" id="product-variant-form" data-variant-form data-variants="<?= view_escape(json_encode($variants ?? [], JSON_UNESCAPED_UNICODE)) ?>">
+                <form action="?action=add_to_cart" method="post" id="product-variant-form" data-variant-form data-variants="<?= view_escape(json_encode($variants ?? [], JSON_UNESCAPED_UNICODE)) ?>">
                     <?= !empty($csrfToken) ? '<input type="hidden" name="csrf_token" value="'.view_escape($csrfToken).'">' : '' ?>
                     <input type="hidden" name="product_id" value="<?= (int)($product['id'] ?? 0) ?>">
                     <input type="hidden" name="variant_id" id="selected-variant-id" value="">

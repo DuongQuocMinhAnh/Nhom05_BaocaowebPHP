@@ -20,7 +20,7 @@
                         </ul>
                     </div>
                     <?php endif; ?>
-                    <form action="/register" method="post" id="register-form">
+                    <form action="?action=register" method="post" id="register-form">
                         <?= !empty($csrfToken) ? '<input type="hidden" name="csrf_token" value="'.view_escape($csrfToken).'">' : '' ?>
                         <div class="mb-3">
                             <label for="fullname" class="form-label">Họ và tên *</label>
@@ -55,7 +55,7 @@
                         </div>
                         <button class="btn btn-danger brand-red-button btn-wine btn-lg w-100" type="submit">Tạo tài khoản</button>
                     </form>
-                    <p class="text-center small mt-4 mb-0">Đã có tài khoản? <a href="/login" class="fw-bold text-danger brand-red-text">Đăng nhập</a>
+                    <p class="text-center small mt-4 mb-0">Đã có tài khoản? <a href="?action=login" class="fw-bold text-danger brand-red-text">Đăng nhập</a>
                     </p>
                 </div>
             </div>

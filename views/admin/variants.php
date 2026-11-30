@@ -4,9 +4,9 @@
         <div class="row g-4">
             <div class="col-lg-3 col-xl-2">
                 <aside class="admin-sidebar bg-dark text-white p-3 rounded-3">
-                    <a class="d-block text-decoration-none fw-bold text-white mb-4" href="/admin/dashboard">FASHIONSHOP<small class="d-block text-white-50">QUẢN TRỊ CỬA HÀNG</small>
+                    <a class="d-block text-decoration-none fw-bold text-white mb-4" href="?action=admin_dashboard">FASHIONSHOP<small class="d-block text-white-50">QUẢN TRỊ CỬA HÀNG</small>
                     </a>
-                    <?php $adminItems = [['key'=>'dashboard','url'=>'/admin/dashboard','label'=>'Tổng quan','icon'=>'▦'],['key'=>'products','url'=>'/admin/products','label'=>'Sản phẩm','icon'=>'□'],['key'=>'variants','url'=>'/admin/variants','label'=>'Biến thể & tồn kho','icon'=>'◉'],['key'=>'orders','url'=>'/admin/orders','label'=>'Đơn hàng','icon'=>'▤']]; ?>
+                    <?php $adminItems = [['key'=>'dashboard','url'=>'?action=admin_dashboard','label'=>'Tổng quan','icon'=>'▦'],['key'=>'products','url'=>'?action=admin_products','label'=>'Sản phẩm','icon'=>'□'],['key'=>'variants','url'=>'?action=admin_variants','label'=>'Biến thể & tồn kho','icon'=>'◉'],['key'=>'orders','url'=>'?action=admin_orders','label'=>'Đơn hàng','icon'=>'▤']]; ?>
                     <nav class="nav flex-column" aria-label="Điều hướng quản trị">
                         <?php foreach ($adminItems as $item): ?>
                         <a class="nav-link text-white <?= ($activeAdmin ?? '') === $item['key'] ? 'active' : '' ?>" href="<?= view_escape($item['url']) ?>">
@@ -18,8 +18,8 @@
                         <?php endforeach; ?>
                     </nav>
                     <hr class="border-light border-opacity-25">
-                    <a class="d-block text-white text-decoration-none" href="/" target="_blank" rel="noopener">Xem cửa hàng</a>
-                    <form action="/logout" method="post" class="mt-3">
+                    <a class="d-block text-white text-decoration-none" href="?action=home" target="_blank" rel="noopener">Xem cửa hàng</a>
+                    <form action="?action=logout" method="post" class="mt-3">
                         <button class="btn btn-sm btn-outline-light w-100" type="submit">Đăng xuất</button>
                     </form>
                 </aside>
@@ -37,7 +37,7 @@
                 <?php endif; ?>
                 <section class="card shadow-sm border-0 admin-card rounded-4 p-4 mb-4">
                     <h2 class="h5 mb-3">Thêm biến thể</h2>
-                    <form action="/admin/variants/save" method="post" id="variant-form">
+                    <form action="?action=admin_variants_save" method="post" id="variant-form">
                         <?= !empty($csrfToken) ? '<input type="hidden" name="csrf_token" value="'.view_escape($csrfToken).'">' : '' ?>
                         <input type="hidden" name="id" value="0">
                         <div class="row g-3 align-items-end">
@@ -71,7 +71,7 @@
                     </form>
                 </section>
                 <section class="card shadow-sm border-0 admin-card rounded-4 p-3 p-lg-4">
-                    <form action="/admin/variants" method="get" class="row g-2 mb-3">
+                    <form action="?action=admin_variants" method="get" class="row g-2 mb-3">
                         <div class="col-md-6">
                             <label for="variant-filter-product" class="visually-hidden">Sản phẩm</label>
                             <?php $currentProductId = (int)($filters['product_id'] ?? ($_GET['product_id'] ?? 0)); ?>
@@ -130,7 +130,7 @@
                                         <?= (int)$variant['stock_quantity'] ?> sản phẩm</span>
                                     </td>
                                     <td>
-                                        <form action="/admin/variants/update-stock" method="post" class="d-flex gap-2">
+                                        <form action="?action=admin_variants_update-stock" method="post" class="d-flex gap-2">
                                             <input type="hidden" name="id" value="<?= (int)$variant['id'] ?>">
                                             <label class="visually-hidden" for="stock-<?= (int)$variant['id'] ?>">Số lượng tồn</label>
                                             <input class="form-control form-control-sm" id="stock-<?= (int)$variant['id'] ?>" name="stock_quantity" type="number" min="0" value="<?= (int)$variant['stock_quantity'] ?>">
@@ -138,7 +138,7 @@
                                         </form>
                                     </td>
                                     <td>
-                                        <form action="/admin/variants/delete" method="post" data-confirm="Xóa biến thể này?">
+                                        <form action="?action=admin_variants_delete" method="post" data-confirm="Xóa biến thể này?">
                                             <input type="hidden" name="id" value="<?= (int)$variant['id'] ?>">
                                             <button class="btn btn-sm btn-outline-danger brand-outline-button" type="submit" aria-label="Xóa biến thể">
                                             <span aria-hidden="true">×</span>

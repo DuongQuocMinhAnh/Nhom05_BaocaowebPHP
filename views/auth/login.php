@@ -19,7 +19,7 @@
                         <?= view_escape($success) ?>
                     </div>
                     <?php endif; ?>
-                    <form action="/login" method="post" id="login-form">
+                    <form action="?action=login" method="post" id="login-form">
                         <?= !empty($csrfToken) ? '<input type="hidden" name="csrf_token" value="'.view_escape($csrfToken).'">' : '' ?>
                         <div class="mb-3">
                             <label for="email" class="form-label">Email</label>
@@ -34,15 +34,15 @@
                                 <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1">
                                 <label class="form-check-label small" for="remember">Ghi nhớ đăng nhập</label>
                             </div>
-                            <a class="small text-danger brand-red-text" href="/forgot-password">Quên mật khẩu?</a>
+                            <a class="small text-danger brand-red-text" href="?action=login" onclick="alert('Vui lòng liên hệ quản trị viên để lấy lại mật khẩu!'); return false;">Quên mật khẩu?</a>
                         </div>
                         <button class="btn btn-danger brand-red-button btn-wine btn-lg w-100" type="submit">Đăng nhập</button>
                     </form>
-                    <p class="text-center small mt-4 mb-0">Chưa có tài khoản? <a href="/register" class="fw-bold text-danger brand-red-text">Tạo tài khoản</a>
+                    <p class="text-center small mt-4 mb-0">Chưa có tài khoản? <a href="?action=register" class="fw-bold text-danger brand-red-text">Tạo tài khoản</a>
                     </p>
                 </div>
                 <p class="text-center small text-secondary text-muted-soft mt-3">
-                    <a href="/" class="text-secondary text-muted-soft">
+                    <a href="?action=home" class="text-secondary text-muted-soft">
                     <span class="me-1" aria-hidden="true">←</span>Quay về cửa hàng</a>
                 </p>
             </div>

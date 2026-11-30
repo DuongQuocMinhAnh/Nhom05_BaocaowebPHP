@@ -13,7 +13,7 @@
         <div class="container">
             <div class="row g-4">
                 <aside class="col-lg-3">
-                    <form action="/collection" method="get" class="card shadow-sm border-0 admin-card rounded-4 p-3">
+                    <form action="?action=collection" method="get" class="card shadow-sm border-0 admin-card rounded-4 p-3">
                         <h2 class="h6 mb-3">LỌC SẢN PHẨM</h2>
                         <div class="mb-3">
                             <label for="filter-q" class="form-label">Từ khóa</label>
@@ -62,14 +62,14 @@
                             </select>
                         </div>
                         <button class="btn btn-danger brand-red-button btn-wine w-100" type="submit">Áp dụng bộ lọc</button>
-                        <a class="btn btn-link text-secondary text-muted-soft w-100 mt-1" href="/collection">Xóa bộ lọc</a>
+                        <a class="btn btn-link text-secondary text-muted-soft w-100 mt-1" href="?action=collection">Xóa bộ lọc</a>
                     </form>
                 </aside>
                 <div class="col-lg-9">
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <span class="small text-secondary text-muted-soft">
                         <?= (int)($totalProducts ?? count($products ?? [])) ?> sản phẩm</span>
-                        <form action="/collection" method="get" class="d-flex gap-2 d-lg-none">
+                        <form action="?action=collection" method="get" class="d-flex gap-2 d-lg-none">
                             <?php if (!empty($filters['q'] ?? ($_GET['q'] ?? ''))): ?>
                             <input type="hidden" name="q" value="<?= view_escape($filters['q'] ?? ($_GET['q'] ?? '')) ?>">
                             <?php endif; ?>
@@ -98,7 +98,7 @@
                         <?php foreach (($products ?? []) as $product): ?>
                         <div class="col-6 col-lg-3">
                             <article class="product-card card h-100 rounded-4 overflow-hidden">
-                                <a class="text-decoration-none text-dark" href="/product?id=<?= (int)($product['id'] ?? 0) ?>">
+                                <a class="text-decoration-none text-dark" href="?action=detail&id=<?= (int)($product['id'] ?? 0) ?>">
                                 <img class="card-img-top product-card-image object-fit-cover image-hover" data-image-hover src="<?= view_escape($product['image'] ?? '') ?>" alt="<?= view_escape($product['name'] ?? 'Sản phẩm') ?>" loading="lazy">
                                 <div class="card-body">
                                     <div class="small text-secondary text-muted-soft">

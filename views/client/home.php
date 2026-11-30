@@ -117,7 +117,7 @@ $storyBanner = $storyBanner ?? [
                         <div>
                             <div class="small text-uppercase fw-bold text-success mb-2">Lookbook mới nhất</div>
                             <h3 class="display-font h2 fw-normal text-uppercase mb-3">Chọn phong cách của bạn</h3>
-                            <a href="/collection" class="link-light text-uppercase small fw-semibold text-decoration-none">Xem tất cả thiết kế <span aria-hidden="true">↗</span></a>
+                            <a href="?action=collection" class="link-light text-uppercase small fw-semibold text-decoration-none">Xem tất cả thiết kế <span aria-hidden="true">↗</span></a>
                         </div>
                     </div>
                 </div>
@@ -164,7 +164,7 @@ $storyBanner = $storyBanner ?? [
                     <?php $isCenterHighlight = ($index === 2); ?>
                     <!-- [BANNER <?= $index + 6 ?>] Ảnh bộ sưu tập: <?= view_escape($category['name']) ?> -->
                     <div class="col">
-                        <a href="/collection?category=<?= rawurlencode($category['name']) ?>" class="text-decoration-none">
+                        <a href="?action=collection&category=<?= rawurlencode($category['name']) ?>" class="text-decoration-none">
                             <div class="product-category-card card border-0 bg-dark text-white rounded-4 overflow-hidden <?= $isCenterHighlight ? 'shadow-lg' : 'shadow-sm' ?>">
                                 <div class="ratio ratio-1x1">
                                     <img src="<?= view_escape($category['image']) ?>" alt="<?= view_escape($category['name']) ?>" class="card-img object-fit-cover opacity-75 image-hover" data-image-hover loading="lazy">
@@ -199,14 +199,14 @@ $storyBanner = $storyBanner ?? [
                     <h2 class="display-font display-6 fw-semibold text-uppercase mb-0">LỰA CHỌN NỔI BẬT</h2>
                 </div>
                 <div class="col-auto">
-                    <a href="/collection?sort=popular" class="btn btn-outline-danger brand-outline-button btn-outline-wine rounded-pill btn-sm px-3">Xem bộ sưu tập <span aria-hidden="true">→</span></a>
+                    <a href="?action=collection&sort=popular" class="btn btn-outline-danger brand-outline-button btn-outline-wine rounded-pill btn-sm px-3">Xem bộ sưu tập <span aria-hidden="true">→</span></a>
                 </div>
             </div>
             <div class="row g-4">
                 <?php foreach (($featuredProducts ?? []) as $product): ?>
                     <div class="col-6 col-lg-3">
                         <article class="product-card card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                            <a class="text-decoration-none text-dark" href="/product?id=<?= (int)($product['id'] ?? 0) ?>">
+                            <a class="text-decoration-none text-dark" href="?action=detail&id=<?= (int)($product['id'] ?? 0) ?>">
                                 <div class="ratio ratio-1x1 bg-light">
                                     <img class="card-img-top product-card-image object-fit-cover image-hover" data-image-hover src="<?= view_escape($product['image'] ?? '') ?>" alt="<?= view_escape($product['name'] ?? 'Sản phẩm') ?>" loading="lazy">
                                 </div>
@@ -249,7 +249,7 @@ $storyBanner = $storyBanner ?? [
                     <div class="eyebrow small text-uppercase fw-bold text-danger brand-red-text mb-3">Fashion Shop · Made for your everyday</div>
                     <h2 class="display-font display-5 fw-semibold text-uppercase mb-4">MỌI CHI TIẾT<br>ĐỀU CÓ LÝ DO.</h2>
                     <p class="text-secondary text-muted-soft">Từ đôi giày đồng hành suốt ngày dài đến món phụ kiện khiến bạn mỉm cười mỗi khi nhìn thấy. Chúng tôi tin phong cách nằm trong những lựa chọn rất riêng.</p>
-                    <a href="/collection" class="btn btn-danger brand-red-button btn-wine rounded-pill px-4 mt-3">Tìm món dành cho bạn <span class="ms-2" aria-hidden="true">↗</span></a>
+                    <a href="?action=collection" class="btn btn-danger brand-red-button btn-wine rounded-pill px-4 mt-3">Tìm món dành cho bạn <span class="ms-2" aria-hidden="true">↗</span></a>
                 </div>
             </div>
         </div>

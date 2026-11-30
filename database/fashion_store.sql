@@ -92,11 +92,10 @@ CREATE TABLE `order_items` (
 
 -- 1. Dữ liệu mẫu bảng USERS
 -- Ghi chú: Mật khẩu mặc định đều là "123456" đã mã hóa bằng password_hash('123456', PASSWORD_BCRYPT)
--- Hash chuẩn: $2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi
 INSERT INTO `users` (`id`, `fullname`, `email`, `password`, `phone`, `address`, `role`, `created_at`) VALUES
-(1, 'Quản Trị Viên', 'admin@fashionstore.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0901234567', 'Cao Lãnh', 'admin', NOW()),
-(2, 'Minh Anh', 'user@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0912345678', 'Cao Lãnh', 'user', NOW()),
-(3, 'Bảo Như', 'baonhu@fashionstore.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0987654321', 'Cao Lãnh', 'admin', NOW());
+(1, 'Quản Trị Viên', 'admin@fashionstore.com', '123456', '0901234567', 'Cao Lãnh', 'admin', NOW()),
+(2, 'Minh Anh', 'user@gmail.com', '123456', '0912345678', 'Cao Lãnh', 'user', NOW()),
+(3, 'Bảo Như', 'baonhu@fashionstore.com', '123456', '0987654321', 'Cao Lãnh', 'admin', NOW());
 
 -- 2. Dữ liệu mẫu bảng PRODUCTS (5 danh mục chính: Giày, Dép, Sticker, Nón, Ví/Túi xách)
 INSERT INTO `products` (`id`, `name`, `category`, `sub_category`, `price`, `image`, `description`, `created_at`) VALUES

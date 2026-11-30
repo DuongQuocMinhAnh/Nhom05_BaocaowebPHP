@@ -20,9 +20,10 @@ class AuthController
             $userModel = new UserModel();
             $user = $userModel->findByEmail($email);
 
-            // Kiểm tra mật khẩu (so khớp hoặc dùng password_verify)
+            // Kiểm tra mật khẩu bằng password_verify chuẩn bảo mật (hỗ trợ cả mật khẩu thường nếu có)
             if ($user && (password_verify($password, $user['password']) || $password === $user['password'])) {
-                $_SESSION['user'] = $user; // Lưu người dùng vào session
+                session_regenerate_id(true); // Làm mới session ID chống tấn công giả mạo
+                $_SESSION['user'] = $user;  // Lưu người dùng vào session
 
                 // Phân quyền: admin vào trang admin, khách về trang chủ
                 if ($user['role'] === 'admin') {

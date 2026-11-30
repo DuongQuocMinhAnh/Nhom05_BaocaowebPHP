@@ -34,7 +34,7 @@ $catalogGroups = [
 <body class="brand-theme">
     <nav class="site-nav navbar navbar-expand-xl navbar-dark py-3 z-3 <?= $activePage === 'home' ? 'position-absolute top-0 start-0 w-100 bg-transparent border-0' : 'bg-dark border-bottom border-secondary' ?>" aria-label="Điều hướng chính">
         <div class="container-fluid px-3 px-xl-5">
-            <a class="brand brand-mark brand-mint-text display-font text-light text-decoration-none fw-bold me-xl-5 text-nowrap" href="/">FASHIONSHOP
+            <a class="brand brand-mark brand-mint-text display-font text-light text-decoration-none fw-bold me-xl-5 text-nowrap" href="?action=home">FASHIONSHOP
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
             <span class="navbar-toggler-icon">
@@ -43,23 +43,23 @@ $catalogGroups = [
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto gap-lg-2">
                     <li class="nav-item">
-                        <a class="nav-link text-nowrap <?= $activePage === 'home' ? 'active brand-mint-text' : '' ?>" href="/">TRANG CHỦ</a>
+                        <a class="nav-link text-nowrap <?= $activePage === 'home' ? 'active brand-mint-text' : '' ?>" href="?action=home">TRANG CHỦ</a>
                     </li>
                     <?php foreach ($catalogGroups as $group => $children): ?>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle text-nowrap" href="/collection?category=<?= rawurlencode($group) ?>" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <a class="nav-link dropdown-toggle text-nowrap" href="?action=collection&category=<?= rawurlencode($group) ?>" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <?= view_escape(mb_strtoupper($group)) ?>
                         </a>
                         <ul class="dropdown-menu mega-menu">
                             <li>
-                                <a class="dropdown-item fw-bold text-uppercase" href="/collection?category=<?= rawurlencode($group) ?>">Tất cả <?= view_escape($group) ?></a>
+                                <a class="dropdown-item fw-bold text-uppercase" href="?action=collection&category=<?= rawurlencode($group) ?>">Tất cả <?= view_escape($group) ?></a>
                             </li>
                             <li>
                                 <hr class="dropdown-divider">
                             </li>
                             <?php foreach ($children as $child): ?>
                             <li>
-                                <a class="dropdown-item" href="/collection?category=<?= rawurlencode($group) ?>&sub_category=<?= rawurlencode($child) ?>">
+                                <a class="dropdown-item" href="?action=collection&category=<?= rawurlencode($group) ?>&sub_category=<?= rawurlencode($child) ?>">
                                 <?= view_escape($child) ?>
                                 </a>
                             </li>
@@ -69,19 +69,19 @@ $catalogGroups = [
                     <?php endforeach; ?>
                 </ul>
                 <div class="nav-tools d-flex align-items-center gap-2 gap-xl-3 mt-3 mt-xl-0 ms-xl-auto flex-wrap flex-xl-nowrap">
-                    <form action="/collection" method="get" class="d-flex" role="search">
+                    <form action="?action=collection" method="get" class="d-flex" role="search">
                         <label class="visually-hidden" for="nav-search">Tìm sản phẩm</label>
                         <input class="form-control form-control-sm" id="nav-search" name="q" placeholder="Tìm sản phẩm...">
                     </form>
                     <?php if ($currentUser): ?>
-                    <a href="/my-orders" class="link-light text-decoration-none" aria-label="Đơn hàng của tôi">
+                    <a href="?action=my_orders" class="link-light text-decoration-none" aria-label="Đơn hàng của tôi">
                     <span class="fs-5" aria-hidden="true">♙</span>
                     </a>
                     <span class="small text-light d-none d-xl-inline">
                     <?= view_escape($currentUser['fullname'] ?? $currentUser['name'] ?? 'Tài khoản') ?>
                     </span>
                     <?php endif; ?>
-                    <a href="/cart" class="link-light text-decoration-none position-relative" aria-label="Giỏ hàng">
+                    <a href="?action=cart" class="link-light text-decoration-none position-relative" aria-label="Giỏ hàng">
                     <span class="fs-5" aria-hidden="true">👜</span>
                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger brand-badge">
                     <?= (int) $cartCount ?>
@@ -89,13 +89,13 @@ $catalogGroups = [
                     </a>
                     <?php if (!$currentUser): ?>
                     <div class="d-flex align-items-center gap-2 text-nowrap">
-                        <a class="nav-link text-light p-0" href="/login">Đăng nhập</a>
+                        <a class="nav-link text-light p-0" href="?action=login">Đăng nhập</a>
                         <span class="text-white-50" aria-hidden="true">/</span>
-                        <a class="nav-link text-light p-0" href="/register">Đăng ký</a>
+                        <a class="nav-link text-light p-0" href="?action=register">Đăng ký</a>
                     </div>
                     <?php endif; ?>
                     <?php if ($currentUser && (($currentUser['role'] ?? '') === 'admin')): ?>
-                    <a href="/admin/dashboard" class="link-light text-decoration-none" title="Quản trị">
+                    <a href="?action=admin_dashboard" class="link-light text-decoration-none" title="Quản trị">
                     <span class="fs-5" aria-hidden="true">◷</span>
                     </a>
                     <?php endif; ?>
