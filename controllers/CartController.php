@@ -9,6 +9,64 @@ require_once __DIR__ . '/../models/OrderModel.php';
 
 class CartController
 {
+    private ProductModel $productModel;
+    private VariantModel $variantModel;
+    private OrderModel $orderModel;
+    private ?array $currentUser = null;
+
+    public function __construct()
+    {
+        $this->productModel = new ProductModel();
+        $this->variantModel = new VariantModel();
+        $this->orderModel = new OrderModel();
+        $this->currentUser = $_SESSION['user'] ?? null;
+    }
+
+    // --- Getter & Setter ---
+    public function getProductModel(): ProductModel
+    {
+        return $this->productModel;
+    }
+
+    public function setProductModel(ProductModel $productModel): self
+    {
+        $this->productModel = $productModel;
+        return $this;
+    }
+
+    public function getVariantModel(): VariantModel
+    {
+        return $this->variantModel;
+    }
+
+    public function setVariantModel(VariantModel $variantModel): self
+    {
+        $this->variantModel = $variantModel;
+        return $this;
+    }
+
+    public function getOrderModel(): OrderModel
+    {
+        return $this->orderModel;
+    }
+
+    public function setOrderModel(OrderModel $orderModel): self
+    {
+        $this->orderModel = $orderModel;
+        return $this;
+    }
+
+    public function getCurrentUser(): ?array
+    {
+        return $this->currentUser;
+    }
+
+    public function setCurrentUser(?array $currentUser): self
+    {
+        $this->currentUser = $currentUser;
+        return $this;
+    }
+
     // 1. Xem giỏ hàng
     public function cart(): void
     {
@@ -30,15 +88,14 @@ class CartController
         $quantity  = (int)($_POST['quantity'] ?? 1);
 
         if ($variantId > 0 && $quantity > 0) {
-            $variantModel = new VariantModel();
-            $variant = $variantModel->getVariantById($variantId);
+            $variant = $this->variantModel->getVariantById($variantId);
 
             if ($variant) {
                 // Kiểm tra tồn kho
                 $currentQtyInCart = $_SESSION['cart'][$variantId]['quantity'] ?? 0;
                 $newQty = $currentQtyInCart + $quantity;
 
-                if ($variantModel->checkStock($variantId, $newQty)) {
+                if ($this->variantModel->checkStock($variantId, $newQty)) {
                     $_SESSION['cart'][$variantId] = [
                         'variant_id'     => (int)$variant['id'],
                         'product_id'     => (int)$variant['product_id'],
@@ -88,9 +145,8 @@ class CartController
                     'message' => 'Đã xóa sản phẩm khỏi giỏ hàng.',
                 ];
             } else {
-                $variantModel = new VariantModel();
-                $variant = $variantModel->getVariantById($variantId);
-                if ($variant && $variantModel->checkStock($variantId, $quantity)) {
+                $variant = $this->variantModel->getVariantById($variantId);
+                if ($variant && $this->variantModel->checkStock($variantId, $quantity)) {
                     $_SESSION['cart'][$variantId]['quantity'] = $quantity;
                     $_SESSION['cart'][$variantId]['stock_quantity'] = (int)$variant['stock_quantity'];
                     $_SESSION['cart_flash'] = [
@@ -215,7 +271,7 @@ class CartController
 
         // Gom dữ liệu đơn hàng
         $orderData = [
-            'user_id'        => $_SESSION['user']['id'] ?? null,
+            'user_id'        => $this->currentUser['id'] ?? null,
             'customer_name'  => $customerName,
             'email'          => $email,
             'phone'          => $phone,
@@ -227,11 +283,10 @@ class CartController
         ];
 
         try {
-            $orderModel = new OrderModel();
-            $orderId = $orderModel->createOrderWithTransaction($orderData, $cartItems);
+            $orderId = $this->orderModel->createOrderWithTransaction($orderData, $cartItems);
 
             // Lưu mã đơn phiên hiện tại nếu khách đặt hàng không đăng nhập
-            if (empty($_SESSION['user'])) {
+            if (empty($this->currentUser)) {
                 $_SESSION['guest_order_ids'] = $_SESSION['guest_order_ids'] ?? [];
                 $_SESSION['guest_order_ids'][] = $orderId;
             }
@@ -255,7 +310,7 @@ class CartController
     public function my_orders(): void
     {
         $guestOrderIds = $_SESSION['guest_order_ids'] ?? [];
-        if (!isset($_SESSION['user']) && empty($guestOrderIds)) {
+        if ($this->currentUser === null && empty($guestOrderIds)) {
             header('Location: ' . BASE_URL . '?action=login');
             exit;
         }
@@ -263,13 +318,12 @@ class CartController
         $flashMessage = $_SESSION['order_flash'] ?? null;
         unset($_SESSION['order_flash']);
 
-        $orderModel = new OrderModel();
-        if (isset($_SESSION['user'])) {
-            $orders = $orderModel->getOrdersByUserId((int)$_SESSION['user']['id']);
+        if ($this->currentUser !== null) {
+            $orders = $this->orderModel->getOrdersByUserId((int)$this->currentUser['id']);
         } else {
             $orders = [];
             foreach (array_reverse($guestOrderIds) as $guestOrderId) {
-                $guestOrder = $orderModel->getOrderById((int)$guestOrderId);
+                $guestOrder = $this->orderModel->getOrderById((int)$guestOrderId);
                 if ($guestOrder) {
                     $orders[] = $guestOrder;
                 }
@@ -278,7 +332,7 @@ class CartController
 
         // Nạp chi tiết sản phẩm cho từng đơn hàng để hiển thị đầy đủ
         foreach ($orders as &$order) {
-            $order['items'] = $orderModel->getOrderItems((int)$order['id']);
+            $order['items'] = $this->orderModel->getOrderItems((int)$order['id']);
         }
         unset($order);
 

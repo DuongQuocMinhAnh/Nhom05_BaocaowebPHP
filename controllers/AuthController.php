@@ -7,6 +7,38 @@ require_once __DIR__ . '/../models/UserModel.php';
 
 class AuthController
 {
+    private UserModel $userModel;
+    private ?array $currentUser = null;
+
+    public function __construct()
+    {
+        $this->userModel = new UserModel();
+        $this->currentUser = $_SESSION['user'] ?? null;
+    }
+
+    // --- Getter & Setter ---
+    public function getUserModel(): UserModel
+    {
+        return $this->userModel;
+    }
+
+    public function setUserModel(UserModel $userModel): self
+    {
+        $this->userModel = $userModel;
+        return $this;
+    }
+
+    public function getCurrentUser(): ?array
+    {
+        return $this->currentUser;
+    }
+
+    public function setCurrentUser(?array $currentUser): self
+    {
+        $this->currentUser = $currentUser;
+        return $this;
+    }
+
     private function redirectAuthenticatedUser(array $user): void
     {
         if (($user['role'] ?? '') === 'admin') {
@@ -20,8 +52,8 @@ class AuthController
     // 1. Đăng nhập
     public function login(): void
     {
-        if (!empty($_SESSION['user'])) {
-            $this->redirectAuthenticatedUser($_SESSION['user']);
+        if (!empty($this->currentUser)) {
+            $this->redirectAuthenticatedUser($this->currentUser);
         }
 
         $error = null;
@@ -39,13 +71,13 @@ class AuthController
             $old['email'] = $email;
             $rememberChecked = $remember;
 
-            $userModel = new UserModel();
-            $user = $userModel->findByEmail($email);
+            $user = $this->userModel->findByEmail($email);
 
             // Kiểm tra mật khẩu bằng password_verify chuẩn bảo mật (hỗ trợ cả mật khẩu thường nếu có)
             if ($user && (password_verify($password, $user['password']) || $password === $user['password'])) {
                 session_regenerate_id(true); // Làm mới session ID chống tấn công giả mạo
                 $_SESSION['user'] = $user;  // Lưu người dùng vào session
+                $this->setCurrentUser($user);
 
                 if ($remember) {
                     setcookie('remember_email', $email, time() + 86400 * 30, '/');
@@ -66,8 +98,8 @@ class AuthController
     // 2. Đăng ký
     public function register(): void
     {
-        if (!empty($_SESSION['user'])) {
-            $this->redirectAuthenticatedUser($_SESSION['user']);
+        if (!empty($this->currentUser)) {
+            $this->redirectAuthenticatedUser($this->currentUser);
         }
 
         $errors = [];
@@ -105,15 +137,14 @@ class AuthController
                 $errors[] = 'Số điện thoại phải gồm đúng 10 chữ số.';
             }
 
-            $userModel = new UserModel();
-            if (empty($errors) && $userModel->findByEmail($email)) {
+            if (empty($errors) && $this->userModel->findByEmail($email)) {
                 $errors[] = 'Email này đã có người đăng ký!';
             }
 
             if (empty($errors)) {
                 // Mã hóa mật khẩu rồi lưu vào CSDL
                 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-                $userModel->create($fullname, $email, $hashedPassword, $phone, $address);
+                $this->userModel->create($fullname, $email, $hashedPassword, $phone, $address);
 
                 $_SESSION['auth_success'] = 'Tạo tài khoản thành công! Vui lòng đăng nhập.';
                 header('Location: ' . BASE_URL . '?action=login');
@@ -147,7 +178,6 @@ class AuthController
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $formStep = (int)($_POST['step'] ?? 1);
-            $userModel = new UserModel();
 
             if ($formStep === 1) {
                 $email = trim($_POST['email'] ?? '');
@@ -156,7 +186,7 @@ class AuthController
                 if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
                     $error = 'Vui lòng nhập địa chỉ email hợp lệ.';
                 } else {
-                    $user = $userModel->findByEmail($email);
+                    $user = $this->userModel->findByEmail($email);
                     if (!$user) {
                         $error = 'Không tìm thấy tài khoản nào ứng với email này.';
                     } else {
@@ -192,7 +222,7 @@ class AuthController
                     $error = 'Mật khẩu xác nhận không khớp.';
                 } else {
                     $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
-                    $userModel->updatePasswordByEmail($resetSession['email'], $hashedPassword);
+                    $this->userModel->updatePasswordByEmail($resetSession['email'], $hashedPassword);
                     unset($_SESSION['password_reset']);
 
                     $_SESSION['auth_success'] = 'Đặt lại mật khẩu thành công! Hãy đăng nhập bằng mật khẩu mới.';
@@ -212,6 +242,7 @@ class AuthController
     public function logout(): void
     {
         unset($_SESSION['user']);
+        $this->setCurrentUser(null);
         header('Location: ' . BASE_URL . '?action=login');
         exit;
     }

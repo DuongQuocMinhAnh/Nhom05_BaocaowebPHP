@@ -10,10 +10,68 @@ require_once __DIR__ . '/../models/OrderModel.php';
 
 class AdminController
 {
+    private ProductModel $productModel;
+    private VariantModel $variantModel;
+    private OrderModel $orderModel;
+    private ?array $currentUser = null;
+
+    public function __construct()
+    {
+        $this->productModel = new ProductModel();
+        $this->variantModel = new VariantModel();
+        $this->orderModel = new OrderModel();
+        $this->currentUser = $_SESSION['user'] ?? null;
+    }
+
+    // --- Getter & Setter ---
+    public function getProductModel(): ProductModel
+    {
+        return $this->productModel;
+    }
+
+    public function setProductModel(ProductModel $productModel): self
+    {
+        $this->productModel = $productModel;
+        return $this;
+    }
+
+    public function getVariantModel(): VariantModel
+    {
+        return $this->variantModel;
+    }
+
+    public function setVariantModel(VariantModel $variantModel): self
+    {
+        $this->variantModel = $variantModel;
+        return $this;
+    }
+
+    public function getOrderModel(): OrderModel
+    {
+        return $this->orderModel;
+    }
+
+    public function setOrderModel(OrderModel $orderModel): self
+    {
+        $this->orderModel = $orderModel;
+        return $this;
+    }
+
+    public function getCurrentUser(): ?array
+    {
+        return $this->currentUser;
+    }
+
+    public function setCurrentUser(?array $currentUser): self
+    {
+        $this->currentUser = $currentUser;
+        return $this;
+    }
+
     // Chặn người lạ hoặc khách thường vào trang quản trị
     private function checkAdmin(): void
     {
-        if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
+        if ($this->currentUser === null || ($this->currentUser['role'] ?? '') !== 'admin') {
             header('Location: ' . BASE_URL . '?action=login');
             exit;
         }
@@ -66,12 +124,9 @@ class AdminController
         $selectedYear = (int)$yearStr;
         $selectedMonthNum = (int)$monthStr;
 
-        $orderModel = new OrderModel();
-        $productModel = new ProductModel();
-
-        $orders = $orderModel->getAllOrders();
-        $products = $productModel->getAllProducts();
-        $monthlyRevenue = $orderModel->getMonthlyRevenue($selectedYear);
+        $orders = $this->orderModel->getAllOrders();
+        $products = $this->productModel->getAllProducts();
+        $monthlyRevenue = $this->orderModel->getMonthlyRevenue($selectedYear);
 
         // Thống kê theo tháng được chọn và đơn đang chờ duyệt
         $monthRevenueTotal = (float)($monthlyRevenue[$selectedMonthNum - 1] ?? 0);
@@ -140,18 +195,17 @@ class AdminController
         $flashMessage = $this->pullFlash();
         $flashType = $this->pullFlashType();
 
-        $productModel = new ProductModel();
         $editId = (int)($_GET['edit'] ?? 0);
-        $editingProduct = $editId > 0 ? $productModel->getById($editId) : null;
+        $editingProduct = $editId > 0 ? $this->productModel->getById($editId) : null;
 
         $filters = [
             'q'        => trim((string)($_GET['q'] ?? '')),
             'category' => trim((string)($_GET['category'] ?? '')),
         ];
 
-        $catalogMap = $productModel->getCatalogMap();
+        $catalogMap = $this->productModel->getCatalogMap();
         $categoryOptions = array_keys($catalogMap);
-        $products = $productModel->getAdminProducts(
+        $products = $this->productModel->getAdminProducts(
             $filters['q'] !== '' ? $filters['q'] : null,
             $filters['category'] !== '' ? $filters['category'] : null
         );
@@ -214,16 +268,15 @@ class AdminController
                 $imagePath = 'assets/uploads/' . $fileName;
             }
 
-            $productModel = new ProductModel();
             if ($id > 0) {
                 if ($imagePath === null) {
-                    $old = $productModel->getById($id);
+                    $old = $this->productModel->getById($id);
                     $imagePath = $old['image'] ?? null;
                 }
-                $productModel->updateProduct($id, $name, $category, $subCategory, $price, $imagePath, $description);
+                $this->productModel->updateProduct($id, $name, $category, $subCategory, $price, $imagePath, $description);
                 $this->setFlash('Đã cập nhật sản phẩm "' . $name . '".');
             } else {
-                $productModel->createProduct($name, $category, $subCategory, $price, $imagePath, $description);
+                $this->productModel->createProduct($name, $category, $subCategory, $price, $imagePath, $description);
                 $this->setFlash('Đã thêm sản phẩm mới "' . $name . '".');
             }
         }
@@ -239,8 +292,7 @@ class AdminController
 
         $id = (int)($_POST['id'] ?? $_GET['id'] ?? 0);
         if ($id > 0) {
-            $productModel = new ProductModel();
-            $productModel->deleteProduct($id);
+            $this->productModel->deleteProduct($id);
             $this->setFlash('Đã xóa sản phẩm #' . $id . '.');
         }
 
@@ -258,11 +310,8 @@ class AdminController
         $productId = (int)($_GET['product_id'] ?? 0);
         $stock = trim((string)($_GET['stock'] ?? ''));
 
-        $variantModel = new VariantModel();
-        $productModel = new ProductModel();
-
-        $productOptions = $productModel->getAllProducts();
-        $variants = $variantModel->getAllVariants(
+        $productOptions = $this->productModel->getAllProducts();
+        $variants = $this->variantModel->getAllVariants(
             $productId > 0 ? $productId : null,
             $stock !== '' ? $stock : null
         );
@@ -289,11 +338,10 @@ class AdminController
             if ($productId <= 0 || $size === '' || $color === '') {
                 $this->setFlash('Vui lòng chọn sản phẩm, nhập size và màu sắc hợp lệ.', 'danger');
             } else {
-                $variantModel = new VariantModel();
-                if ($variantModel->existsVariant($productId, $size, $color)) {
+                if ($this->variantModel->existsVariant($productId, $size, $color)) {
                     $this->setFlash('Biến thể (' . $color . ' / ' . $size . ') đã tồn tại cho sản phẩm này.', 'warning');
                 } else {
-                    $variantModel->createVariant($productId, $size, $color, $stockQuantity);
+                    $this->variantModel->createVariant($productId, $size, $color, $stockQuantity);
                     $this->setFlash('Đã thêm biến thể (' . $color . ' / ' . $size . ').');
                 }
             }
@@ -315,10 +363,9 @@ class AdminController
             $stockQuantity = max(0, (int)($_POST['stock_quantity'] ?? 0));
 
             if ($id > 0) {
-                $variantModel = new VariantModel();
-                $v = $variantModel->getVariantById($id);
+                $v = $this->variantModel->getVariantById($id);
                 if ($v) {
-                    $variantModel->updateVariant($id, (int)$v['product_id'], $v['size'], $v['color'], $stockQuantity);
+                    $this->variantModel->updateVariant($id, (int)$v['product_id'], $v['size'], $v['color'], $stockQuantity);
                     $this->setFlash('Đã cập nhật tồn kho biến thể #' . $id . ' thành ' . $stockQuantity . '.');
                 }
             }
@@ -337,8 +384,7 @@ class AdminController
 
         $id = (int)($_POST['id'] ?? $_GET['id'] ?? 0);
         if ($id > 0) {
-            $variantModel = new VariantModel();
-            $variantModel->deleteVariant($id);
+            $this->variantModel->deleteVariant($id);
             $this->setFlash('Đã xóa biến thể #' . $id . '.');
         }
 
@@ -360,8 +406,7 @@ class AdminController
             'date_to'        => trim((string)($_GET['date_to'] ?? '')),
         ];
 
-        $orderModel = new OrderModel();
-        $orders = $orderModel->getAllOrders(
+        $orders = $this->orderModel->getAllOrders(
             $filters['status'] !== '' ? $filters['status'] : null,
             $filters['payment_status'] !== '' ? $filters['payment_status'] : null,
             $filters['date_from'] !== '' ? $filters['date_from'] : null,
@@ -379,7 +424,6 @@ class AdminController
         $flashType = $this->pullFlashType();
 
         $id = (int)($_POST['id'] ?? $_GET['id'] ?? 0);
-        $orderModel = new OrderModel();
 
         // Khi admin bấm cập nhật trạng thái
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && $id > 0) {
@@ -395,7 +439,7 @@ class AdminController
                 $this->setFlash('Trạng thái đơn hàng hoặc thanh toán không hợp lệ.', 'danger');
             } else {
                 try {
-                    $orderModel->updateOrderStatus($id, $status, $paymentStatus);
+                    $this->orderModel->updateOrderStatus($id, $status, $paymentStatus);
                     $this->setFlash('Đã cập nhật trạng thái đơn hàng #' . $id . '.');
                 } catch (Throwable $e) {
                     $this->setFlash($e->getMessage(), 'danger');
@@ -410,8 +454,8 @@ class AdminController
             exit;
         }
 
-        $order = $orderModel->getOrderById($id);
-        $orderItems = $order ? $orderModel->getOrderItems($id) : [];
+        $order = $this->orderModel->getOrderById($id);
+        $orderItems = $order ? $this->orderModel->getOrderItems($id) : [];
 
         include __DIR__ . '/../views/admin/order_detail.php';
     }

@@ -8,11 +8,42 @@ require_once __DIR__ . '/../models/VariantModel.php';
 
 class HomeController
 {
+    private ProductModel $productModel;
+    private VariantModel $variantModel;
+
+    public function __construct()
+    {
+        $this->productModel = new ProductModel();
+        $this->variantModel = new VariantModel();
+    }
+
+    // --- Getter & Setter ---
+    public function getProductModel(): ProductModel
+    {
+        return $this->productModel;
+    }
+
+    public function setProductModel(ProductModel $productModel): self
+    {
+        $this->productModel = $productModel;
+        return $this;
+    }
+
+    public function getVariantModel(): VariantModel
+    {
+        return $this->variantModel;
+    }
+
+    public function setVariantModel(VariantModel $variantModel): self
+    {
+        $this->variantModel = $variantModel;
+        return $this;
+    }
+
     // 1. Trang chủ: lấy sản phẩm mới nhất
     public function home(): void
     {
-        $productModel = new ProductModel();
-        $featuredProducts = $productModel->getFeaturedProducts(8);
+        $featuredProducts = $this->productModel->getFeaturedProducts(8);
 
         include __DIR__ . '/../views/client/home.php';
     }
@@ -35,8 +66,7 @@ class HomeController
             [$priceMin, $priceMax] = [$priceMax, $priceMin];
         }
 
-        $productModel = new ProductModel();
-        $catalogMap = $productModel->getCatalogMap();
+        $catalogMap = $this->productModel->getCatalogMap();
         $categoryOptions = array_keys($catalogMap);
 
         // Nếu đã chọn danh mục cha, chỉ hiển thị phân loại thuộc danh mục đó; nếu không thì gom tất cả
@@ -56,7 +86,7 @@ class HomeController
             }
         }
 
-        $products = $productModel->filterProducts(
+        $products = $this->productModel->filterProducts(
             $cat !== '' ? $cat : null,
             $sub !== '' ? $sub : null,
             $keyword !== '' ? $keyword : null,
@@ -95,11 +125,8 @@ class HomeController
     {
         $id = (int)($_GET['id'] ?? 0);
 
-        $productModel = new ProductModel();
-        $variantModel = new VariantModel();
-
-        $product = $productModel->getById($id) ?: [];
-        $variants = $variantModel->getVariantsByProductId($id);
+        $product = $this->productModel->getById($id) ?: [];
+        $variants = $this->variantModel->getVariantsByProductId($id);
 
         include __DIR__ . '/../views/client/product_detail.php';
     }
