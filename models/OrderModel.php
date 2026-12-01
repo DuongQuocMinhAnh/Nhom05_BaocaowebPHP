@@ -260,28 +260,47 @@ class OrderModel
         return $stmt->fetchAll();
     }
 
-    public function getAllOrders(?string $status = null): array
-    {
-        // Lấy danh sách đơn hàng cho Admin, có hỗ trợ lọc theo trạng thái nếu truyền $status
-        if ($status !== null && trim($status) !== '') {
-            $sql = "SELECT id, user_id, customer_name, email, phone, address,
-                           total_amount, payment_method, payment_status, status, created_at
-                    FROM orders
-                    WHERE status = ?
-                    ORDER BY created_at DESC, id DESC";
-
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([trim($status)]);
-
-            return $stmt->fetchAll();
-        }
-
+    public function getAllOrders(
+        ?string $status = null,
+        ?string $paymentStatus = null,
+        ?string $dateFrom = null,
+        ?string $dateTo = null
+    ): array {
+        // Lấy danh sách đơn hàng cho Admin, hỗ trợ lọc theo trạng thái giao, thanh toán và khoảng ngày
         $sql = "SELECT id, user_id, customer_name, email, phone, address,
                        total_amount, payment_method, payment_status, status, created_at
-                FROM orders
-                ORDER BY created_at DESC, id DESC";
+                FROM orders";
+        $where = [];
+        $params = [];
 
-        $stmt = $this->db->query($sql);
+        if ($status !== null && trim($status) !== '') {
+            $where[] = "status = ?";
+            $params[] = trim($status);
+        }
+
+        if ($paymentStatus !== null && trim($paymentStatus) !== '') {
+            $where[] = "payment_status = ?";
+            $params[] = trim($paymentStatus);
+        }
+
+        if ($dateFrom !== null && trim($dateFrom) !== '') {
+            $where[] = "DATE(created_at) >= ?";
+            $params[] = trim($dateFrom);
+        }
+
+        if ($dateTo !== null && trim($dateTo) !== '') {
+            $where[] = "DATE(created_at) <= ?";
+            $params[] = trim($dateTo);
+        }
+
+        if (!empty($where)) {
+            $sql .= " WHERE " . implode(" AND ", $where);
+        }
+
+        $sql .= " ORDER BY created_at DESC, id DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
 
         return $stmt->fetchAll();
     }

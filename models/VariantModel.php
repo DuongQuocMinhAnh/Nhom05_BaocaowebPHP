@@ -91,6 +91,39 @@ class VariantModel
         return $stmt->fetchAll();
     }
 
+    public function getAllVariants(?int $productId = null, ?string $stockFilter = null): array
+    {
+        // Lấy danh sách biến thể kèm tên sản phẩm cho trang quản trị (variants.php)
+        $sql = "SELECT pv.id, pv.product_id, pv.size, pv.color, pv.stock_quantity,
+                       p.name AS product_name
+                FROM product_variants pv
+                INNER JOIN products p ON p.id = pv.product_id";
+        $where = [];
+        $params = [];
+
+        if ($productId !== null && $productId > 0) {
+            $where[] = "pv.product_id = ?";
+            $params[] = $productId;
+        }
+
+        if ($stockFilter === 'low') {
+            $where[] = "pv.stock_quantity > 0 AND pv.stock_quantity < 5";
+        } elseif ($stockFilter === 'out') {
+            $where[] = "pv.stock_quantity = 0";
+        }
+
+        if (!empty($where)) {
+            $sql .= " WHERE " . implode(" AND ", $where);
+        }
+
+        $sql .= " ORDER BY p.id DESC, pv.id ASC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll();
+    }
+
     public function getVariantById(int $variantId): array|false
     {
         // JOIN product_variants với products để lấy đủ thông tin sản phẩm, giá, ảnh, size, màu và tồn kho

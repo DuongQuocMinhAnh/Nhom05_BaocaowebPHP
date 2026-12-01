@@ -169,4 +169,15 @@ class UserModel
 
         return $stmt->fetch();
     }
+
+    public function updatePasswordByEmail(string $email, string $hashedPassword): bool
+    {
+        // Cập nhật mật khẩu mới theo email cho chức năng Quên mật khẩu
+        $sql = "UPDATE users
+                SET password = ?
+                WHERE email = ?";
+
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([$hashedPassword, $email]);
+    }
 }

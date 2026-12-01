@@ -56,6 +56,11 @@ switch ($action) {
         $controller->detail();
         break;
 
+    case 'subscribe':
+        $controller = new HomeController();
+        $controller->subscribe();
+        break;
+
     // --- TÀI KHOẢN (AuthController) ---
     case 'login':
         $controller = new AuthController();
@@ -65,6 +70,12 @@ switch ($action) {
     case 'register':
         $controller = new AuthController();
         $controller->register();
+        break;
+
+    case 'forgot_password':
+    case 'forgot-password':
+        $controller = new AuthController();
+        $controller->forgot_password();
         break;
 
     case 'logout':

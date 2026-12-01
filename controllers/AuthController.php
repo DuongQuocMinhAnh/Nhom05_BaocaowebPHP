@@ -11,11 +11,15 @@ class AuthController
     public function login(): void
     {
         $error = null;
+        $success = $_SESSION['auth_success'] ?? null;
+        unset($_SESSION['auth_success']);
+        $old = [];
 
         // Khi người dùng bấm nút Đăng nhập
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $email = $_POST['email'] ?? '';
+            $email = trim($_POST['email'] ?? '');
             $password = $_POST['password'] ?? '';
+            $old['email'] = $email;
 
             $userModel = new UserModel();
             $user = $userModel->findByEmail($email);
@@ -29,7 +33,7 @@ class AuthController
                 if ($user['role'] === 'admin') {
                     header('Location: ' . BASE_URL . '?action=admin_dashboard');
                 } else {
-                    header('Location: ' . BASE_URL);
+                    header('Location: ' . BASE_URL . '?action=home');
                 }
                 exit;
             } else {
@@ -43,25 +47,52 @@ class AuthController
     // 2. Đăng ký
     public function register(): void
     {
-        $error = null;
+        $errors = [];
+        $old = [];
 
         // Khi người dùng bấm nút Đăng ký
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $fullname = $_POST['fullname'] ?? $_POST['name'] ?? '';
-            $email    = $_POST['email'] ?? '';
-            $password = $_POST['password'] ?? '';
-            $phone    = $_POST['phone'] ?? '';
-            $address  = $_POST['address'] ?? '';
+            $fullname        = trim($_POST['fullname'] ?? $_POST['name'] ?? '');
+            $email           = trim($_POST['email'] ?? '');
+            $password        = $_POST['password'] ?? '';
+            $confirmPassword = $_POST['confirm_password'] ?? '';
+            $phone           = trim($_POST['phone'] ?? '');
+            $address         = trim($_POST['address'] ?? '');
+
+            $old = [
+                'fullname' => $fullname,
+                'email'    => $email,
+                'phone'    => $phone,
+                'address'  => $address,
+            ];
+
+            if ($fullname === '') {
+                $errors[] = 'Vui lòng nhập họ và tên.';
+            }
+            if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $errors[] = 'Vui lòng nhập địa chỉ email hợp lệ.';
+            }
+            if (strlen($password) < 8) {
+                $errors[] = 'Mật khẩu phải có ít nhất 8 ký tự.';
+            }
+            if ($password !== $confirmPassword) {
+                $errors[] = 'Mật khẩu nhập lại không khớp.';
+            }
+            if ($phone !== '' && !preg_match('/^[0-9]{10}$/', $phone)) {
+                $errors[] = 'Số điện thoại phải gồm đúng 10 chữ số.';
+            }
 
             $userModel = new UserModel();
+            if (empty($errors) && $userModel->findByEmail($email)) {
+                $errors[] = 'Email này đã có người đăng ký!';
+            }
 
-            if ($userModel->findByEmail($email)) {
-                $error = 'Email này đã có người đăng ký!';
-            } else {
+            if (empty($errors)) {
                 // Mã hóa mật khẩu rồi lưu vào CSDL
                 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
                 $userModel->create($fullname, $email, $hashedPassword, $phone, $address);
 
+                $_SESSION['auth_success'] = 'Tạo tài khoản thành công! Vui lòng đăng nhập.';
                 header('Location: ' . BASE_URL . '?action=login');
                 exit;
             }
@@ -70,11 +101,95 @@ class AuthController
         include __DIR__ . '/../views/auth/register.php';
     }
 
-    // 3. Đăng xuất
+    // 3. Quên mật khẩu & đặt lại mật khẩu
+    public function forgot_password(): void
+    {
+        $error = null;
+        $info = null;
+        $old = [];
+
+        // Cho phép người dùng quay lại bước nhập email
+        if (isset($_GET['reset'])) {
+            unset($_SESSION['password_reset']);
+        }
+
+        $resetSession = $_SESSION['password_reset'] ?? null;
+        if ($resetSession && time() > (int)($resetSession['expires_at'] ?? 0)) {
+            unset($_SESSION['password_reset']);
+            $resetSession = null;
+            $error = 'Mã xác nhận đã hết hạn. Vui lòng yêu cầu lại mã mới.';
+        }
+
+        $step = $resetSession ? 2 : 1;
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $formStep = (int)($_POST['step'] ?? 1);
+            $userModel = new UserModel();
+
+            if ($formStep === 1) {
+                $email = trim($_POST['email'] ?? '');
+                $old['email'] = $email;
+
+                if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $error = 'Vui lòng nhập địa chỉ email hợp lệ.';
+                } else {
+                    $user = $userModel->findByEmail($email);
+                    if (!$user) {
+                        $error = 'Không tìm thấy tài khoản nào ứng với email này.';
+                    } else {
+                        $code = (string)random_int(100000, 999999);
+                        $_SESSION['password_reset'] = [
+                            'email'      => $email,
+                            'code'       => $code,
+                            'expires_at' => time() + 600,
+                        ];
+                        $resetSession = $_SESSION['password_reset'];
+                        $step = 2;
+                        $info = 'Mã xác nhận đặt lại mật khẩu đã được tạo cho email ' . $email . '.';
+                    }
+                }
+            } elseif ($formStep === 2) {
+                $resetSession = $_SESSION['password_reset'] ?? null;
+                $codeInput       = trim($_POST['code'] ?? '');
+                $newPassword     = $_POST['password'] ?? '';
+                $confirmPassword = $_POST['confirm_password'] ?? '';
+
+                if (!$resetSession || time() > (int)($resetSession['expires_at'] ?? 0)) {
+                    unset($_SESSION['password_reset']);
+                    $step = 1;
+                    $error = 'Phiên đặt lại mật khẩu đã hết hạn. Vui lòng thử lại.';
+                } elseif ($codeInput !== (string)$resetSession['code']) {
+                    $step = 2;
+                    $error = 'Mã xác nhận không đúng. Vui lòng kiểm tra lại.';
+                } elseif (strlen($newPassword) < 8) {
+                    $step = 2;
+                    $error = 'Mật khẩu mới phải có ít nhất 8 ký tự.';
+                } elseif ($newPassword !== $confirmPassword) {
+                    $step = 2;
+                    $error = 'Mật khẩu xác nhận không khớp.';
+                } else {
+                    $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+                    $userModel->updatePasswordByEmail($resetSession['email'], $hashedPassword);
+                    unset($_SESSION['password_reset']);
+
+                    $_SESSION['auth_success'] = 'Đặt lại mật khẩu thành công! Hãy đăng nhập bằng mật khẩu mới.';
+                    header('Location: ' . BASE_URL . '?action=login');
+                    exit;
+                }
+            }
+        }
+
+        $resetEmail = $resetSession['email'] ?? '';
+        $demoCode = $resetSession['code'] ?? '';
+
+        include __DIR__ . '/../views/auth/forgot_password.php';
+    }
+
+    // 4. Đăng xuất
     public function logout(): void
     {
         unset($_SESSION['user']);
-        header('Location: ' . BASE_URL);
+        header('Location: ' . BASE_URL . '?action=login');
         exit;
     }
 }

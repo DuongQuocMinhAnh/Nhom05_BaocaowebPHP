@@ -19,19 +19,19 @@ $lookbookBanners = $lookbookBanners ?? [
         'image' => 'assets/Images/sneaker_white.jpg',
         'alt' => 'Lookbook Giày Sneaker đường phố',
         'label' => 'Streetwear',
-        'url' => '/collection?category=Gi%C3%A0y',
+        'url' => '?action=collection&category=Gi%C3%A0y',
     ],
     [
         'image' => 'assets/Images/highheel_beige.jpg',
         'alt' => 'Lookbook Giày nữ thanh lịch',
         'label' => 'Minimal Chic',
-        'url' => '/collection?category=Gi%C3%A0y&sub_category=Gi%C3%A0y%20n%E1%BB%AF',
+        'url' => '?action=collection&category=Gi%C3%A0y&sub_category=Gi%C3%A0y%20n%E1%BB%AF',
     ],
     [
         'image' => 'assets/Images/crossbody_bag.jpg',
         'alt' => 'Lookbook Túi đeo chéo & phụ kiện',
         'label' => 'Everyday Carry',
-        'url' => '/collection?category=V%C3%AD%2FT%C3%BAi%20x%C3%A1ch',
+        'url' => '?action=collection&category=V%C3%AD%2FT%C3%BAi%20x%C3%A1ch',
     ],
 ];
 

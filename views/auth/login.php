@@ -34,7 +34,7 @@
                                 <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1">
                                 <label class="form-check-label small" for="remember">Ghi nhớ đăng nhập</label>
                             </div>
-                            <a class="small text-danger brand-red-text" href="?action=login" onclick="alert('Vui lòng liên hệ quản trị viên để lấy lại mật khẩu!'); return false;">Quên mật khẩu?</a>
+                            <a class="small text-danger brand-red-text text-decoration-none" href="?action=forgot_password">Quên mật khẩu?</a>
                         </div>
                         <button class="btn btn-danger brand-red-button btn-wine btn-lg w-100" type="submit">Đăng nhập</button>
                     </form>

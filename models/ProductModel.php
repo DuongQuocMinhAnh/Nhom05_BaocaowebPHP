@@ -131,44 +131,132 @@ class ProductModel
 
     public function getAllProducts(): array
     {
-        // Lấy toàn bộ sản phẩm phục vụ hiển thị hoặc quản trị
-        $sql = "SELECT id, name, category, sub_category, price, image, description, created_at
-                FROM products
-                ORDER BY created_at DESC, id DESC";
+        // Lấy toàn bộ sản phẩm phục vụ hiển thị hoặc quản trị (kèm số lượng biến thể)
+        $sql = "SELECT p.id, p.name, p.category, p.sub_category, p.price, p.image, p.description, p.created_at,
+                       COUNT(pv.id) AS variant_count
+                FROM products p
+                LEFT JOIN product_variants pv ON pv.product_id = p.id
+                GROUP BY p.id
+                ORDER BY p.created_at DESC, p.id DESC";
 
         $stmt = $this->db->query($sql);
 
         return $stmt->fetchAll();
     }
 
+    public function getAdminProducts(?string $keyword = null, ?string $category = null): array
+    {
+        $sql = "SELECT p.id, p.name, p.category, p.sub_category, p.price, p.image, p.description, p.created_at,
+                       COUNT(pv.id) AS variant_count
+                FROM products p
+                LEFT JOIN product_variants pv ON pv.product_id = p.id";
+        $where = [];
+        $params = [];
+
+        if ($keyword !== null && trim($keyword) !== '') {
+            $where[] = "(p.name LIKE ? OR p.sub_category LIKE ?)";
+            $like = '%' . trim($keyword) . '%';
+            $params[] = $like;
+            $params[] = $like;
+        }
+
+        if ($category !== null && trim($category) !== '') {
+            $where[] = "p.category = ?";
+            $params[] = trim($category);
+        }
+
+        if (!empty($where)) {
+            $sql .= " WHERE " . implode(" AND ", $where);
+        }
+
+        $sql .= " GROUP BY p.id ORDER BY p.created_at DESC, p.id DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll();
+    }
+
+    public function getCatalogMap(): array
+    {
+        $map = [
+            'Giày'        => ['Giày tây', 'Giày thể thao', 'Giày nữ'],
+            'Dép'         => ['Dép quai ngang', 'Dép sandal'],
+            'Sticker'     => ['Sticker hoạt hình', 'Sticker meme'],
+            'Nón'         => ['Nón lưỡi trai', 'Nón bucket'],
+            'Ví/Túi xách' => ['Ví nam', 'Túi đeo chéo'],
+        ];
+
+        $sql = "SELECT DISTINCT category, sub_category FROM products ORDER BY category ASC, sub_category ASC";
+        $rows = $this->db->query($sql)->fetchAll();
+        foreach ($rows as $row) {
+            $cat = trim((string)($row['category'] ?? ''));
+            $sub = trim((string)($row['sub_category'] ?? ''));
+            if ($cat === '') {
+                continue;
+            }
+            if (!isset($map[$cat])) {
+                $map[$cat] = [];
+            }
+            if ($sub !== '' && !in_array($sub, $map[$cat], true)) {
+                $map[$cat][] = $sub;
+            }
+        }
+
+        return $map;
+    }
+
     public function filterProducts(
         ?string $category = null,
         ?string $subCategory = null,
         ?string $keyword = null,
-        ?string $sort = null
+        ?string $sort = null,
+        ?float $priceMin = null,
+        ?float $priceMax = null
     ): array {
         // Xây dựng câu truy vấn động an toàn với tham số ràng buộc cho collection.php
-        $sql = "SELECT id, name, category, sub_category, price, image, description, created_at
-                FROM products";
+        $sql = "SELECT p.id, p.name, p.category, p.sub_category, p.price, p.image, p.description, p.created_at,
+                       COALESCE(sales.sold_qty, 0) AS sold_qty
+                FROM products p
+                LEFT JOIN (
+                    SELECT pv.product_id, SUM(oi.quantity) AS sold_qty
+                    FROM order_items oi
+                    INNER JOIN product_variants pv ON pv.id = oi.variant_id
+                    GROUP BY pv.product_id
+                ) AS sales ON sales.product_id = p.id";
         $where = [];
         $params = [];
 
         // Lọc theo danh mục cha (Giày, Dép, Sticker, Nón, Ví/Túi xách)
         if ($category !== null && trim($category) !== '') {
-            $where[] = "category = ?";
+            $where[] = "p.category = ?";
             $params[] = trim($category);
         }
 
         // Lọc theo danh mục con (Giày tây, Giày thể thao, Giày nữ...)
         if ($subCategory !== null && trim($subCategory) !== '') {
-            $where[] = "sub_category = ?";
+            $where[] = "p.sub_category = ?";
             $params[] = trim($subCategory);
         }
 
-        // Tìm kiếm theo tên sản phẩm bằng tham số LIKE ràng buộc
+        // Tìm kiếm theo tên hoặc mô tả sản phẩm bằng tham số LIKE ràng buộc
         if ($keyword !== null && trim($keyword) !== '') {
-            $where[] = "name LIKE ?";
-            $params[] = '%' . trim($keyword) . '%';
+            $where[] = "(p.name LIKE ? OR p.sub_category LIKE ? OR p.category LIKE ?)";
+            $like = '%' . trim($keyword) . '%';
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+        }
+
+        // Lọc theo khoảng giá
+        if ($priceMin !== null && $priceMin >= 0) {
+            $where[] = "p.price >= ?";
+            $params[] = $priceMin;
+        }
+
+        if ($priceMax !== null && $priceMax >= 0) {
+            $where[] = "p.price <= ?";
+            $params[] = $priceMax;
         }
 
         if (!empty($where)) {
@@ -177,9 +265,10 @@ class ProductModel
 
         // Chỉ cho phép các chiều sắp xếp nằm trong danh sách hợp lệ để chống SQL Injection
         $orderBy = match ($sort) {
-            'price_asc'  => "price ASC, id ASC",
-            'price_desc' => "price DESC, id DESC",
-            default      => "created_at DESC, id DESC",
+            'price_asc'  => "p.price ASC, p.id ASC",
+            'price_desc' => "p.price DESC, p.id DESC",
+            'popular'    => "sold_qty DESC, p.created_at DESC, p.id DESC",
+            default      => "p.created_at DESC, p.id DESC",
         };
         $sql .= " ORDER BY " . $orderBy;
 

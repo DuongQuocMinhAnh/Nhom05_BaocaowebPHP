@@ -1,19 +1,26 @@
 <?php
 // Expected optional variables: $pageTitle, $activePage, $cartCount, $currentUser.
 if (!function_exists('view_escape')) {
-function view_escape($value): string { return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8'); }
+    function view_escape($value): string
+    {
+        return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+    }
 }
 $pageTitle = $pageTitle ?? 'FASHIONSHOP — Phụ kiện & giày dép';
 $activePage = $activePage ?? '';
-$cartCount = $cartCount ?? 0;
+if (!isset($cartCount)) {
+    $cartCount = 0;
+    foreach (($_SESSION['cart'] ?? []) as $cartItem) {
+        $cartCount += (int) ($cartItem['quantity'] ?? 0);
+    }
+}
 $currentUser = $currentUser ?? ($_SESSION['user'] ?? null);
-$adminView = str_starts_with((string) $activePage, 'admin');
 $catalogGroups = [
-'Giày' => ['Giày tây', 'Giày thể thao', 'Giày nữ'],
-'Dép' => ['Dép quai ngang', 'Dép sandal'],
-'Sticker' => ['Sticker hoạt hình', 'Sticker meme'],
-'Nón' => ['Nón lưỡi trai', 'Nón bucket'],
-'Ví/Túi xách' => ['Ví nam', 'Túi đeo chéo'],
+    'Giày'        => ['Giày tây', 'Giày thể thao', 'Giày nữ'],
+    'Dép'         => ['Dép quai ngang', 'Dép sandal'],
+    'Sticker'     => ['Sticker hoạt hình', 'Sticker meme'],
+    'Nón'         => ['Nón lưỡi trai', 'Nón bucket'],
+    'Ví/Túi xách' => ['Ví nam', 'Túi đeo chéo'],
 ];
 ?>
 <!doctype html>
@@ -22,23 +29,20 @@ $catalogGroups = [
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#171717">
-<title>
-<?= view_escape($pageTitle) ?>
-</title>
+<title><?= view_escape($pageTitle) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="assets/css/style.css" rel="stylesheet">
 </head>
 <body class="brand-theme">
     <nav class="site-nav navbar navbar-expand-xl navbar-dark py-3 z-3 <?= $activePage === 'home' ? 'position-absolute top-0 start-0 w-100 bg-transparent border-0' : 'bg-dark border-bottom border-secondary' ?>" aria-label="Điều hướng chính">
         <div class="container-fluid px-3 px-xl-5">
-            <a class="brand brand-mark brand-mint-text display-font text-light text-decoration-none fw-bold me-xl-5 text-nowrap" href="?action=home">FASHIONSHOP
-            </a>
+            <a class="brand brand-mark brand-mint-text display-font text-light text-decoration-none fw-bold me-xl-5 text-nowrap" href="?action=home">FASHIONSHOP</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
-            <span class="navbar-toggler-icon">
-            </span>
+                <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto gap-lg-2">
@@ -47,8 +51,8 @@ $catalogGroups = [
                     </li>
                     <?php foreach ($catalogGroups as $group => $children): ?>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle text-nowrap" href="?action=collection&category=<?= rawurlencode($group) ?>" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <?= view_escape(mb_strtoupper($group)) ?>
+                        <a class="nav-link dropdown-toggle text-nowrap <?= ($activePage === 'collection' && (($_GET['category'] ?? '') === $group)) ? 'active' : '' ?>" href="?action=collection&category=<?= rawurlencode($group) ?>" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <?= view_escape(mb_strtoupper($group)) ?>
                         </a>
                         <ul class="dropdown-menu mega-menu">
                             <li>
@@ -60,7 +64,7 @@ $catalogGroups = [
                             <?php foreach ($children as $child): ?>
                             <li>
                                 <a class="dropdown-item" href="?action=collection&category=<?= rawurlencode($group) ?>&sub_category=<?= rawurlencode($child) ?>">
-                                <?= view_escape($child) ?>
+                                    <?= view_escape($child) ?>
                                 </a>
                             </li>
                             <?php endforeach; ?>
@@ -69,36 +73,58 @@ $catalogGroups = [
                     <?php endforeach; ?>
                 </ul>
                 <div class="nav-tools d-flex align-items-center gap-2 gap-xl-3 mt-3 mt-xl-0 ms-xl-auto flex-wrap flex-xl-nowrap">
-                    <form action="?action=collection" method="get" class="d-flex" role="search">
+                    <form action="" method="get" class="d-flex" role="search">
+                        <input type="hidden" name="action" value="collection">
                         <label class="visually-hidden" for="nav-search">Tìm sản phẩm</label>
-                        <input class="form-control form-control-sm" id="nav-search" name="q" placeholder="Tìm sản phẩm...">
+                        <div class="input-group input-group-sm">
+                            <input class="form-control" id="nav-search" name="q" value="<?= view_escape($_GET['q'] ?? '') ?>" placeholder="Tìm sản phẩm...">
+                            <button class="btn btn-outline-light" type="submit" aria-label="Tìm kiếm">
+                                <i class="bi bi-search" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </form>
+
                     <?php if ($currentUser): ?>
-                    <a href="?action=my_orders" class="link-light text-decoration-none" aria-label="Đơn hàng của tôi">
-                    <span class="fs-5" aria-hidden="true">♙</span>
-                    </a>
-                    <span class="small text-light d-none d-xl-inline">
-                    <?= view_escape($currentUser['fullname'] ?? $currentUser['name'] ?? 'Tài khoản') ?>
-                    </span>
-                    <?php endif; ?>
-                    <a href="?action=cart" class="link-light text-decoration-none position-relative" aria-label="Giỏ hàng">
-                    <span class="fs-5" aria-hidden="true">👜</span>
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger brand-badge">
-                    <?= (int) $cartCount ?>
-                    </span>
-                    </a>
-                    <?php if (!$currentUser): ?>
+                    <div class="dropdown">
+                        <a href="#" class="nav-link dropdown-toggle text-light d-flex align-items-center gap-2 py-0 text-nowrap" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle fs-5" aria-hidden="true"></i>
+                            <span class="small"><?= view_escape($currentUser['fullname'] ?? $currentUser['name'] ?? 'Tài khoản') ?></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="?action=my_orders">
+                                    <i class="bi bi-receipt me-2" aria-hidden="true"></i>Đơn hàng của tôi
+                                </a>
+                            </li>
+                            <?php if (($currentUser['role'] ?? '') === 'admin'): ?>
+                            <li>
+                                <a class="dropdown-item" href="?action=admin_dashboard">
+                                    <i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Trang quản trị
+                                </a>
+                            </li>
+                            <?php endif; ?>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="?action=logout">
+                                    <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Đăng xuất
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <?php else: ?>
                     <div class="d-flex align-items-center gap-2 text-nowrap">
                         <a class="nav-link text-light p-0" href="?action=login">Đăng nhập</a>
                         <span class="text-white-50" aria-hidden="true">/</span>
                         <a class="nav-link text-light p-0" href="?action=register">Đăng ký</a>
                     </div>
                     <?php endif; ?>
-                    <?php if ($currentUser && (($currentUser['role'] ?? '') === 'admin')): ?>
-                    <a href="?action=admin_dashboard" class="link-light text-decoration-none" title="Quản trị">
-                    <span class="fs-5" aria-hidden="true">◷</span>
+
+                    <a href="?action=cart" class="link-light text-decoration-none position-relative px-1" aria-label="Giỏ hàng">
+                        <i class="bi bi-bag fs-5" aria-hidden="true"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger brand-badge">
+                            <?= (int) $cartCount ?>
+                        </span>
                     </a>
-                    <?php endif; ?>
                 </div>
             </div>
         </div>

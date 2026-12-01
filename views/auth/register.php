@@ -9,12 +9,17 @@
                         <h1 class="h2 mt-2">TẠO TÀI KHOẢN</h1>
                         <p class="small text-secondary text-muted-soft">Lưu thông tin giao hàng và theo dõi hành trình đơn hàng.</p>
                     </div>
+                    <?php if (!empty($error)): ?>
+                    <div class="alert alert-danger" role="alert">
+                        <?= view_escape($error) ?>
+                    </div>
+                    <?php endif; ?>
                     <?php if (!empty($errors)): ?>
-                    <div class="alert alert-danger">
+                    <div class="alert alert-danger" role="alert">
                         <ul class="mb-0">
-                            <?php foreach ($errors as $error): ?>
+                            <?php foreach ($errors as $errorItem): ?>
                             <li>
-                                <?= view_escape($error) ?>
+                                <?= view_escape($errorItem) ?>
                             </li>
                             <?php endforeach; ?>
                         </ul>

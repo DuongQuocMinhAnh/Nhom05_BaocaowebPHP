@@ -100,6 +100,12 @@ class CartController
             exit;
         }
 
+        $errors = [];
+        if (!empty($_SESSION['checkout_error'])) {
+            $errors[] = $_SESSION['checkout_error'];
+            unset($_SESSION['checkout_error']);
+        }
+
         $subtotal = 0;
         foreach ($cartItems as $item) {
             $subtotal += (float)$item['price'] * (int)$item['quantity'];
@@ -147,6 +153,7 @@ class CartController
 
             // Xóa giỏ hàng sau khi đặt thành công
             unset($_SESSION['cart']);
+            $_SESSION['order_flash'] = 'Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại FASHIONSHOP.';
 
             header('Location: ' . BASE_URL . '?action=my_orders');
             exit;
@@ -166,6 +173,9 @@ class CartController
             exit;
         }
 
+        $flashMessage = $_SESSION['order_flash'] ?? null;
+        unset($_SESSION['order_flash']);
+
         $orderModel = new OrderModel();
         $orders = $orderModel->getOrdersByUserId((int)$_SESSION['user']['id']);
 
@@ -174,6 +184,8 @@ class CartController
             $order['items'] = $orderModel->getOrderItems((int)$order['id']);
         }
         unset($order);
+
+        $selectedOrderId = (int)($_GET['id'] ?? 0);
 
         include __DIR__ . '/../views/client/my_orders.php';
     }
