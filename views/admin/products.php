@@ -29,12 +29,7 @@ foreach ($catalogMap as $subs) {
     </button>
 </div>
 
-<?php if (!empty($flashMessage)): ?>
-<div class="alert alert-success alert-dismissible fade show" role="status">
-    <i class="bi bi-check-circle me-2" aria-hidden="true"></i><?= view_escape($flashMessage) ?>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-</div>
-<?php endif; ?>
+<?php render_flash_alert($flashMessage ?? null, $flashType ?? 'success'); ?>
 
 <div class="collapse <?= !empty($editingProduct) ? 'show' : '' ?> mb-4" id="productEditor">
     <section class="card shadow-sm border-0 admin-card rounded-4 p-4">
@@ -82,6 +77,12 @@ foreach ($catalogMap as $subs) {
                     <label for="image" class="form-label fw-semibold small">Ảnh sản phẩm</label>
                     <input id="image" name="image" class="form-control" type="file" accept="image/jpeg,image/png,image/webp">
                     <div class="form-text">Hỗ trợ JPG, PNG hoặc WebP. Để trống nếu giữ nguyên ảnh hiện tại.</div>
+                    <?php if (!empty($editingProduct['image'])): ?>
+                    <div class="d-flex align-items-center gap-2 mt-2">
+                        <img src="<?= view_escape($editingProduct['image']) ?>" alt="" width="44" height="44" class="rounded object-fit-cover border bg-light">
+                        <span class="small text-secondary">Ảnh hiện tại</span>
+                    </div>
+                    <?php endif; ?>
                 </div>
                 <div class="col-12">
                     <label for="description" class="form-label fw-semibold small">Mô tả chất liệu &amp; phong cách</label>
@@ -145,7 +146,13 @@ foreach ($catalogMap as $subs) {
                 <tr>
                     <td>
                         <div class="d-flex align-items-center gap-3">
-                            <img src="<?= view_escape($product['image'] ?? '') ?>" alt="" width="52" height="52" class="rounded-3 object-fit-cover bg-light border">
+                            <?php if (!empty($product['image'])): ?>
+                            <img src="<?= view_escape($product['image']) ?>" alt="" width="52" height="52" class="rounded-3 object-fit-cover bg-light border">
+                            <?php else: ?>
+                            <span class="product-thumb-fallback rounded-3 bg-light border text-secondary">
+                                <i class="bi bi-image" aria-hidden="true"></i>
+                            </span>
+                            <?php endif; ?>
                             <div>
                                 <div class="fw-semibold"><?= view_escape($product['name']) ?></div>
                                 <div class="small text-secondary">#<?= (int)$product['id'] ?></div>

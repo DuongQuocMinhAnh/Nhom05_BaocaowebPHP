@@ -167,7 +167,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 btnAddToCart.disabled = true;
                 if (stockMessage) {
                     stockMessage.className = 'small mt-2 text-muted';
-                    stockMessage.innerText = 'Vui lòng chọn màu sắc và kích cỡ.';
+                    stockMessage.innerText = currentColor !== ''
+                        ? ('Đã chọn màu ' + currentColor + '. Vui lòng chọn kích cỡ.')
+                        : 'Vui lòng chọn màu sắc và kích cỡ.';
                 }
                 return;
             }
@@ -232,6 +234,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (colorButtons.length > 0) {
             colorButtons[0].click();
+            const enabledSizes = Array.from(sizeButtons).filter(function (btn) {
+                return !btn.classList.contains('disabled');
+            });
+            if (enabledSizes.length === 1) {
+                enabledSizes[0].click();
+            }
         }
     }
 

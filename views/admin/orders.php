@@ -20,12 +20,7 @@ $hasOrderFilters = !empty($filters['status']) || !empty($filters['payment_status
     <p class="text-secondary mb-0">Duyệt đơn hàng, theo dõi thanh toán và cập nhật trạng thái giao hàng.</p>
 </div>
 
-<?php if (!empty($flashMessage)): ?>
-<div class="alert alert-success alert-dismissible fade show" role="status">
-    <i class="bi bi-check-circle me-2" aria-hidden="true"></i><?= view_escape($flashMessage) ?>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-</div>
-<?php endif; ?>
+<?php render_flash_alert($flashMessage ?? null, $flashType ?? 'success'); ?>
 
 <section class="card shadow-sm border-0 admin-card rounded-4 p-3 p-lg-4">
     <form action="" method="get" class="row g-2 mb-4">
@@ -102,7 +97,7 @@ $hasOrderFilters = !empty($filters['status']) || !empty($filters['payment_status
                         </span>
                     </td>
                     <td>
-                        <span class="badge rounded-pill <?= ($order['status'] ?? '') === 'Đã giao' ? 'text-bg-success' : (($order['status'] ?? '') === 'Đã hủy' ? 'text-bg-secondary' : (($order['status'] ?? '') === 'Đang giao' ? 'text-bg-info' : 'text-bg-warning')) ?>">
+                        <span class="badge rounded-pill <?= order_status_badge_class((string)($order['status'] ?? '')) ?>">
                             <?= view_escape($statusLabels[$order['status'] ?? ''] ?? $order['status']) ?>
                         </span>
                     </td>

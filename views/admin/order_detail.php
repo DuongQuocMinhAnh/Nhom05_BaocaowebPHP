@@ -27,17 +27,12 @@ $paymentStatusLabels = [
         <h1 class="h2 fw-bold mb-1">Đơn hàng #<?= (int)($order['id'] ?? 0) ?></h1>
         <p class="text-secondary mb-0">Đặt lúc <?= view_escape($order['created_at'] ?? '') ?></p>
     </div>
-    <span class="badge rounded-pill fs-6 px-3 py-2 <?= ($order['status'] ?? '') === 'Đã giao' ? 'text-bg-success' : (($order['status'] ?? '') === 'Đã hủy' ? 'text-bg-secondary' : (($order['status'] ?? '') === 'Đang giao' ? 'text-bg-info' : 'text-bg-warning')) ?>">
+    <span class="badge rounded-pill fs-6 px-3 py-2 <?= order_status_badge_class((string)($order['status'] ?? '')) ?>">
         <?= view_escape($statusLabels[$order['status'] ?? ''] ?? ($order['status'] ?? '')) ?>
     </span>
 </div>
 
-<?php if (!empty($flashMessage)): ?>
-<div class="alert alert-success alert-dismissible fade show" role="status">
-    <i class="bi bi-check-circle me-2" aria-hidden="true"></i><?= view_escape($flashMessage) ?>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-</div>
-<?php endif; ?>
+<?php render_flash_alert($flashMessage ?? null, $flashType ?? 'success'); ?>
 
 <div class="row g-4">
     <div class="col-xl-8">
@@ -62,7 +57,7 @@ $paymentStatusLabels = [
                             <td class="fw-semibold">
                                 <?= view_escape($item['product_name']) ?>
                                 <div class="small text-secondary fw-normal">
-                                    Màu: <?= view_escape($item['color']) ?> · Size: <?= view_escape($item['size']) ?> · Mã biến thể #<?= (int)$item['variant_id'] ?>
+                                    Màu: <?= view_escape($item['color']) ?> · Size: <?= view_escape($item['size']) ?> · <?= !empty($item['variant_id']) ? ('Mã biến thể #' . (int)$item['variant_id']) : 'Biến thể đã xóa' ?>
                                 </div>
                             </td>
                             <td class="text-nowrap"><?= number_format((float)$item['price'], 0, ',', '.') ?>₫</td>

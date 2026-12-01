@@ -17,6 +17,8 @@ class CartController
         foreach ($cartItems as $item) {
             $subtotal += (float)$item['price'] * (int)$item['quantity'];
         }
+        $cartFlash = $_SESSION['cart_flash'] ?? null;
+        unset($_SESSION['cart_flash']);
 
         include __DIR__ . '/../views/client/cart.php';
     }
@@ -49,7 +51,21 @@ class CartController
                         'stock_quantity' => (int)$variant['stock_quantity'],
                         'quantity'       => $newQty,
                     ];
+                    $_SESSION['cart_flash'] = [
+                        'type'    => 'success',
+                        'message' => 'Đã thêm "' . $variant['name'] . '" vào giỏ hàng.',
+                    ];
+                } else {
+                    $_SESSION['cart_flash'] = [
+                        'type'    => 'warning',
+                        'message' => 'Số lượng "' . $variant['name'] . '" vượt quá tồn kho hiện có (còn ' . (int)$variant['stock_quantity'] . ' sản phẩm).',
+                    ];
                 }
+            } else {
+                $_SESSION['cart_flash'] = [
+                    'type'    => 'danger',
+                    'message' => 'Không tìm thấy phân loại sản phẩm hợp lệ.',
+                ];
             }
         }
 
@@ -67,10 +83,26 @@ class CartController
             if ($quantity <= 0) {
                 // Nhập <= 0 thì tự động xóa khỏi giỏ
                 unset($_SESSION['cart'][$variantId]);
+                $_SESSION['cart_flash'] = [
+                    'type'    => 'info',
+                    'message' => 'Đã xóa sản phẩm khỏi giỏ hàng.',
+                ];
             } else {
                 $variantModel = new VariantModel();
-                if ($variantModel->checkStock($variantId, $quantity)) {
+                $variant = $variantModel->getVariantById($variantId);
+                if ($variant && $variantModel->checkStock($variantId, $quantity)) {
                     $_SESSION['cart'][$variantId]['quantity'] = $quantity;
+                    $_SESSION['cart'][$variantId]['stock_quantity'] = (int)$variant['stock_quantity'];
+                    $_SESSION['cart_flash'] = [
+                        'type'    => 'success',
+                        'message' => 'Đã cập nhật số lượng sản phẩm trong giỏ.',
+                    ];
+                } else {
+                    $available = (int)($variant['stock_quantity'] ?? 0);
+                    $_SESSION['cart_flash'] = [
+                        'type'    => 'warning',
+                        'message' => 'Không đủ tồn kho (hiện còn ' . $available . ' sản phẩm).',
+                    ];
                 }
             }
         }
@@ -85,6 +117,10 @@ class CartController
         $variantId = (int)($_POST['variant_id'] ?? $_GET['variant_id'] ?? $_GET['key'] ?? 0);
         if ($variantId > 0 && isset($_SESSION['cart'][$variantId])) {
             unset($_SESSION['cart'][$variantId]);
+            $_SESSION['cart_flash'] = [
+                'type'    => 'info',
+                'message' => 'Đã xóa sản phẩm khỏi giỏ hàng.',
+            ];
         }
 
         header('Location: ' . BASE_URL . '?action=cart');
@@ -100,11 +136,14 @@ class CartController
             exit;
         }
 
-        $errors = [];
+        $errors = $_SESSION['checkout_errors'] ?? [];
+        unset($_SESSION['checkout_errors']);
         if (!empty($_SESSION['checkout_error'])) {
             $errors[] = $_SESSION['checkout_error'];
             unset($_SESSION['checkout_error']);
         }
+        $old = $_SESSION['checkout_old'] ?? [];
+        unset($_SESSION['checkout_old']);
 
         $subtotal = 0;
         foreach ($cartItems as $item) {
@@ -125,22 +164,62 @@ class CartController
             exit;
         }
 
+        $customerName  = trim((string)($_POST['customer_name'] ?? ''));
+        $email         = trim((string)($_POST['email'] ?? ''));
+        $phone         = trim((string)($_POST['phone'] ?? ''));
+        $address       = trim((string)($_POST['address'] ?? ''));
+        $note          = trim((string)($_POST['note'] ?? ''));
+        $paymentMethod = trim((string)($_POST['payment_method'] ?? 'COD'));
+
+        $allowedMethods = ['COD', 'Banking', 'Momo', 'VNPAY'];
+        $errors = [];
+        if ($customerName === '') {
+            $errors[] = 'Vui lòng nhập họ tên người nhận hàng.';
+        }
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Vui lòng nhập địa chỉ email hợp lệ.';
+        }
+        if (!preg_match('/^[0-9]{10}$/', $phone)) {
+            $errors[] = 'Số điện thoại nhận hàng phải gồm đúng 10 chữ số.';
+        }
+        if ($address === '') {
+            $errors[] = 'Vui lòng nhập địa chỉ nhận hàng.';
+        }
+        if (!in_array($paymentMethod, $allowedMethods, true)) {
+            $errors[] = 'Phương thức thanh toán không hợp lệ.';
+        }
+
+        $oldForm = [
+            'customer_name'  => $customerName,
+            'email'          => $email,
+            'phone'          => $phone,
+            'address'        => $address,
+            'note'           => $note,
+            'payment_method' => $paymentMethod,
+        ];
+
+        if (!empty($errors)) {
+            $_SESSION['checkout_errors'] = $errors;
+            $_SESSION['checkout_old'] = $oldForm;
+            header('Location: ' . BASE_URL . '?action=checkout');
+            exit;
+        }
+
         // Tính tổng tiền
         $total = 0;
         foreach ($cartItems as $item) {
             $total += (float)$item['price'] * (int)$item['quantity'];
         }
 
-        $paymentMethod = $_POST['payment_method'] ?? 'COD';
         $paymentStatus = ($paymentMethod === 'COD') ? 'Chưa thanh toán' : 'Đã thanh toán';
 
         // Gom dữ liệu đơn hàng
         $orderData = [
             'user_id'        => $_SESSION['user']['id'] ?? null,
-            'customer_name'  => $_POST['customer_name'] ?? $_SESSION['user']['fullname'] ?? 'Khách',
-            'email'          => $_POST['email'] ?? $_SESSION['user']['email'] ?? '',
-            'phone'          => $_POST['phone'] ?? $_SESSION['user']['phone'] ?? '',
-            'address'        => $_POST['address'] ?? $_SESSION['user']['address'] ?? '',
+            'customer_name'  => $customerName,
+            'email'          => $email,
+            'phone'          => $phone,
+            'address'        => $address,
             'total_amount'   => $total,
             'payment_method' => $paymentMethod,
             'payment_status' => $paymentStatus,
@@ -149,17 +228,24 @@ class CartController
 
         try {
             $orderModel = new OrderModel();
-            $orderModel->createOrderWithTransaction($orderData, $cartItems);
+            $orderId = $orderModel->createOrderWithTransaction($orderData, $cartItems);
+
+            // Lưu mã đơn phiên hiện tại nếu khách đặt hàng không đăng nhập
+            if (empty($_SESSION['user'])) {
+                $_SESSION['guest_order_ids'] = $_SESSION['guest_order_ids'] ?? [];
+                $_SESSION['guest_order_ids'][] = $orderId;
+            }
 
             // Xóa giỏ hàng sau khi đặt thành công
             unset($_SESSION['cart']);
-            $_SESSION['order_flash'] = 'Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại FASHIONSHOP.';
+            $_SESSION['order_flash'] = 'Đặt hàng thành công (Mã đơn #' . $orderId . ')! Cảm ơn bạn đã mua sắm tại FASHIONSHOP.';
 
-            header('Location: ' . BASE_URL . '?action=my_orders');
+            header('Location: ' . BASE_URL . '?action=my_orders&id=' . $orderId);
             exit;
         } catch (Throwable $e) {
             // Nếu có lỗi hết hàng hoặc lỗi dữ liệu
             $_SESSION['checkout_error'] = $e->getMessage();
+            $_SESSION['checkout_old'] = $oldForm;
             header('Location: ' . BASE_URL . '?action=checkout');
             exit;
         }
@@ -168,7 +254,8 @@ class CartController
     // 7. Lịch sử đơn hàng của khách
     public function my_orders(): void
     {
-        if (!isset($_SESSION['user'])) {
+        $guestOrderIds = $_SESSION['guest_order_ids'] ?? [];
+        if (!isset($_SESSION['user']) && empty($guestOrderIds)) {
             header('Location: ' . BASE_URL . '?action=login');
             exit;
         }
@@ -177,7 +264,17 @@ class CartController
         unset($_SESSION['order_flash']);
 
         $orderModel = new OrderModel();
-        $orders = $orderModel->getOrdersByUserId((int)$_SESSION['user']['id']);
+        if (isset($_SESSION['user'])) {
+            $orders = $orderModel->getOrdersByUserId((int)$_SESSION['user']['id']);
+        } else {
+            $orders = [];
+            foreach (array_reverse($guestOrderIds) as $guestOrderId) {
+                $guestOrder = $orderModel->getOrderById((int)$guestOrderId);
+                if ($guestOrder) {
+                    $orders[] = $guestOrder;
+                }
+            }
+        }
 
         // Nạp chi tiết sản phẩm cho từng đơn hàng để hiển thị đầy đủ
         foreach ($orders as &$order) {

@@ -47,27 +47,28 @@ include __DIR__ . '/../layouts/header.php';
                         </div>
                     </div>
                     <h2 class="h5 mt-5 mb-3">Phương thức thanh toán</h2>
+                    <?php $selectedPayment = $old['payment_method'] ?? 'COD'; ?>
                     <div class="form-check border rounded p-3 ps-5 mb-2">
-                        <input class="form-check-input" type="radio" name="payment_method" id="payment_cod" value="COD" checked>
+                        <input class="form-check-input" type="radio" name="payment_method" id="payment_cod" value="COD" <?= $selectedPayment === 'COD' ? 'checked' : '' ?>>
                         <label class="form-check-label w-100" for="payment_cod">
                         <strong>Thanh toán khi nhận hàng</strong>
                         <span class="d-block small text-secondary text-muted-soft">COD — thanh toán trực tiếp với đơn vị giao hàng</span>
                         </label>
                     </div>
                     <div class="form-check border rounded p-3 ps-5 mb-2">
-                        <input class="form-check-input" type="radio" name="payment_method" id="payment_banking" value="Banking">
+                        <input class="form-check-input" type="radio" name="payment_method" id="payment_banking" value="Banking" <?= $selectedPayment === 'Banking' ? 'checked' : '' ?>>
                         <label class="form-check-label w-100" for="payment_banking">
                         <strong>Chuyển khoản ngân hàng</strong>
                         </label>
                     </div>
                     <div class="form-check border rounded p-3 ps-5 mb-2">
-                        <input class="form-check-input" type="radio" name="payment_method" id="payment_momo" value="Momo">
+                        <input class="form-check-input" type="radio" name="payment_method" id="payment_momo" value="Momo" <?= $selectedPayment === 'Momo' ? 'checked' : '' ?>>
                         <label class="form-check-label w-100" for="payment_momo">
                         <strong>Ví điện tử MoMo</strong>
                         </label>
                     </div>
                     <div class="form-check border rounded p-3 ps-5">
-                        <input class="form-check-input" type="radio" name="payment_method" id="payment_vnpay" value="VNPAY">
+                        <input class="form-check-input" type="radio" name="payment_method" id="payment_vnpay" value="VNPAY" <?= $selectedPayment === 'VNPAY' ? 'checked' : '' ?>>
                         <label class="form-check-label w-100" for="payment_vnpay">
                         <strong>VNPay</strong>
                         </label>

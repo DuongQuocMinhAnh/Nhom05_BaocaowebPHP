@@ -93,11 +93,11 @@ CREATE TABLE `order_items` (
 -- 1. Dữ liệu mẫu bảng USERS
 -- Ghi chú: Mật khẩu mặc định đều là "12345678" (8 số), hash mật khẩu thành dãy 60 kí tự.
 INSERT INTO `users` (`id`, `fullname`, `email`, `password`, `phone`, `address`, `role`, `created_at`) VALUES
-(1, 'Quản Trị Viên', 'admin@fashionstore.com', '$2y$10$w82p4r7B6Kq8nC0v8S5gVuN2X4n5W5Z3Y2R1Q0P9O8N7M6L5K4J3I', '0901234567', 'Cao Lãnh', 'admin', NOW()),
-(2, 'Bảo Như', 'baonhu@fashionstore.com', '$2y$10$w82p4r7B6Kq8nC0v8S5gVuN2X4n5W5Z3Y2R1Q0P9O8N7M6L5K4J3I', '0987654321', 'Cao Lãnh, Đồng Tháp', 'admin', NOW()),
-(3, 'Nguyễn Văn An', 'annguyen@gmail.com', '$2y$10$w82p4r7B6Kq8nC0v8S5gVuN2X4n5W5Z3Y2R1Q0P9O8N7M6L5K4J3I', '0912345678', 'Số 123 Cầu Giấy, Hà Nội', 'user', NOW()),
-(4, 'Nguyễn Thị Nhung', 'nhungnguyen@gmail.com', '$2y$10$w82p4r7B6Kq8nC0v8S5gVuN2X4n5W5Z3Y2R1Q0P9O8N7M6L5K4J3I', '0987123456', 'Số 45 Nguyễn Trãi, Thanh Xuân, Hà Nội', 'user', NOW()),
-(5, 'Lê Thị Lan', 'lanle@gmail.com', '$2y$10$w82p4r7B6Kq8nC0v8S5gVuN2X4n5W5Z3Y2R1Q0P9O8N7M6L5K4J3I', '0933333333', 'Quận 1, TP. Hồ Chí Minh', 'user', NOW());
+(1, 'Quản Trị Viên', 'admin@fashionstore.com', '$2y$10$3f9U.98sy5Yh4UTjKyxOleC3EXdXU3Z45Zvalgvzk5B2hcksCVIjS', '0901234567', 'Cao Lãnh', 'admin', NOW()),
+(2, 'Bảo Như', 'baonhu@fashionstore.com', '$2y$10$3f9U.98sy5Yh4UTjKyxOleC3EXdXU3Z45Zvalgvzk5B2hcksCVIjS', '0987654321', 'Cao Lãnh, Đồng Tháp', 'admin', NOW()),
+(3, 'Nguyễn Văn An', 'annguyen@gmail.com', '$2y$10$3f9U.98sy5Yh4UTjKyxOleC3EXdXU3Z45Zvalgvzk5B2hcksCVIjS', '0912345678', 'Số 123 Cầu Giấy, Hà Nội', 'user', NOW()),
+(4, 'Nguyễn Thị Nhung', 'nhungnguyen@gmail.com', '$2y$10$3f9U.98sy5Yh4UTjKyxOleC3EXdXU3Z45Zvalgvzk5B2hcksCVIjS', '0987123456', 'Số 45 Nguyễn Trãi, Thanh Xuân, Hà Nội', 'user', NOW()),
+(5, 'Lê Thị Lan', 'lanle@gmail.com', '$2y$10$3f9U.98sy5Yh4UTjKyxOleC3EXdXU3Z45Zvalgvzk5B2hcksCVIjS', '0933333333', 'Quận 1, TP. Hồ Chí Minh', 'user', NOW());
 
 -- 2. Dữ liệu mẫu bảng PRODUCTS (5 danh mục chính: Giày, Dép, Sticker, Nón, Ví/Túi xách)
 INSERT INTO `products` (`id`, `name`, `category`, `sub_category`, `price`, `image`, `description`, `created_at`) VALUES

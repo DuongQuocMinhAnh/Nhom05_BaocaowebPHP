@@ -351,6 +351,24 @@ class OrderModel
                         $stmtRestore->execute([(int)$item['quantity'], (int)$item['variant_id']]);
                     }
                 }
+            } elseif ($oldStatus === 'Đã hủy' && $newStatus !== 'Đã hủy') {
+                // Nếu khôi phục đơn từ 'Đã hủy' sang trạng thái hoạt động thì trừ lại tồn kho
+                $items = $this->getOrderItems($orderId);
+                $sqlDeduct = "UPDATE product_variants
+                              SET stock_quantity = stock_quantity - ?
+                              WHERE id = ? AND stock_quantity >= ?";
+                $stmtDeduct = $this->db->prepare($sqlDeduct);
+
+                foreach ($items as $item) {
+                    if (empty($item['variant_id'])) {
+                        throw new RuntimeException("Không thể khôi phục đơn #{$orderId} vì có biến thể sản phẩm đã bị xóa.");
+                    }
+                    $qty = (int)$item['quantity'];
+                    $stmtDeduct->execute([$qty, (int)$item['variant_id'], $qty]);
+                    if ($stmtDeduct->rowCount() === 0) {
+                        throw new RuntimeException("Biến thể #{$item['variant_id']} không đủ tồn kho để khôi phục đơn #{$orderId}.");
+                    }
+                }
             }
 
             // Cập nhật trạng thái đơn hàng (và trạng thái thanh toán nếu có truyền)

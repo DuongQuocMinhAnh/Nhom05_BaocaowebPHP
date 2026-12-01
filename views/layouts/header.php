@@ -1,11 +1,6 @@
 <?php
 // Expected optional variables: $pageTitle, $activePage, $cartCount, $currentUser.
-if (!function_exists('view_escape')) {
-    function view_escape($value): string
-    {
-        return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
-    }
-}
+require_once __DIR__ . '/helpers.php';
 $pageTitle = $pageTitle ?? 'FASHIONSHOP — Phụ kiện & giày dép';
 $activePage = $activePage ?? '';
 if (!isset($cartCount)) {
@@ -37,8 +32,8 @@ $catalogGroups = [
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="assets/css/style.css" rel="stylesheet">
 </head>
-<body class="brand-theme">
-    <nav class="site-nav navbar navbar-expand-xl navbar-dark py-3 z-3 <?= $activePage === 'home' ? 'position-absolute top-0 start-0 w-100 bg-transparent border-0' : 'bg-dark border-bottom border-secondary' ?>" aria-label="Điều hướng chính">
+<body class="brand-theme d-flex flex-column min-vh-100">
+    <nav class="site-nav navbar navbar-expand-xl navbar-dark py-3 z-3 <?= $activePage === 'home' ? 'fixed-top bg-transparent border-0' : 'sticky-top bg-dark border-bottom border-secondary' ?>" aria-label="Điều hướng chính">
         <div class="container-fluid px-3 px-xl-5">
             <a class="brand brand-mark brand-mint-text display-font text-light text-decoration-none fw-bold me-xl-5 text-nowrap" href="?action=home">FASHIONSHOP</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">

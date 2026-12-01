@@ -11,12 +11,7 @@ $currentStock = $filters['stock'] ?? ($_GET['stock'] ?? '');
     <p class="text-secondary mb-0">Theo dõi và cập nhật tồn kho riêng cho từng cặp kích cỡ và màu sắc.</p>
 </div>
 
-<?php if (!empty($flashMessage)): ?>
-<div class="alert alert-success alert-dismissible fade show" role="status">
-    <i class="bi bi-check-circle me-2" aria-hidden="true"></i><?= view_escape($flashMessage) ?>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-</div>
-<?php endif; ?>
+<?php render_flash_alert($flashMessage ?? null, $flashType ?? 'success'); ?>
 
 <section class="card shadow-sm border-0 admin-card rounded-4 p-4 mb-4">
     <h2 class="h5 fw-bold mb-3">Thêm biến thể mới</h2>
@@ -120,6 +115,7 @@ $currentStock = $filters['stock'] ?? ($_GET['stock'] ?? '');
                         <form action="?action=admin_variants_update-stock" method="post" class="d-flex gap-2">
                             <input type="hidden" name="id" value="<?= (int)$variant['id'] ?>">
                             <input type="hidden" name="filter_product_id" value="<?= $currentProductId ?>">
+                            <input type="hidden" name="filter_stock" value="<?= view_escape($currentStock) ?>">
                             <label class="visually-hidden" for="stock-<?= (int)$variant['id'] ?>">Số lượng tồn</label>
                             <input class="form-control form-control-sm" id="stock-<?= (int)$variant['id'] ?>" name="stock_quantity" type="number" min="0" value="<?= (int)$variant['stock_quantity'] ?>">
                             <button class="btn btn-sm btn-outline-secondary text-nowrap" type="submit">Lưu</button>
@@ -129,6 +125,7 @@ $currentStock = $filters['stock'] ?? ($_GET['stock'] ?? '');
                         <form action="?action=admin_variants_delete" method="post" class="m-0" data-confirm="Bạn chắc chắn muốn xóa biến thể này?">
                             <input type="hidden" name="id" value="<?= (int)$variant['id'] ?>">
                             <input type="hidden" name="filter_product_id" value="<?= $currentProductId ?>">
+                            <input type="hidden" name="filter_stock" value="<?= view_escape($currentStock) ?>">
                             <button class="btn btn-sm btn-outline-danger brand-outline-button" type="submit" title="Xóa biến thể" aria-label="Xóa biến thể">
                                 <i class="bi bi-trash" aria-hidden="true"></i>
                             </button>

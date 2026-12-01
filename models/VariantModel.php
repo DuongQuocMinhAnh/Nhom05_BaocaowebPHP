@@ -165,6 +165,19 @@ class VariantModel
         return (int)$row['stock_quantity'] >= $quantity;
     }
 
+    public function existsVariant(int $productId, string $size, string $color): bool
+    {
+        $sql = "SELECT id
+                FROM product_variants
+                WHERE product_id = ? AND size = ? AND color = ?
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$productId, $size, $color]);
+
+        return (bool)$stmt->fetch();
+    }
+
     public function createVariant(
         int $productId,
         string $size,

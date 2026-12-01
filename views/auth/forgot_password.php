@@ -6,7 +6,7 @@
                 <div class="card shadow-sm border-0 admin-card rounded-4 p-4 p-lg-5">
                     <div class="text-center mb-4">
                         <div class="eyebrow small text-uppercase fw-bold text-danger brand-red-text">Khôi phục tài khoản</div>
-                        <h1 class="h2 mt-2">QUÊN MẬT KHẨU</h1>
+                        <h1 class="h2 fw-bold mt-2">QUÊN MẬT KHẨU</h1>
                         <p class="small text-secondary text-muted-soft mb-0">
                             <?= ($step ?? 1) === 1
                                 ? 'Nhập email đã đăng ký để nhận mã xác nhận đặt lại mật khẩu.'

@@ -31,7 +31,12 @@ foreach (($orders ?? []) as $o) {
         <section class="card shadow-sm border-0 admin-card rounded-4 p-4 mb-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
-                    <h2 class="h5 mb-1">Chi tiết đơn hàng #<?= (int)$selectedOrder['id'] ?></h2>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <h2 class="h5 mb-0">Chi tiết đơn hàng #<?= (int)$selectedOrder['id'] ?></h2>
+                        <span class="badge rounded-pill <?= order_status_badge_class((string)($selectedOrder['status'] ?? '')) ?>">
+                            <?= view_escape($statusLabels[$selectedOrder['status'] ?? ''] ?? ($selectedOrder['status'] ?? '')) ?>
+                        </span>
+                    </div>
                     <div class="small text-secondary">Đặt lúc <?= view_escape($selectedOrder['created_at']) ?> · Thanh toán: <?= view_escape($selectedOrder['payment_method'] ?? 'COD') ?> (<?= view_escape($selectedOrder['payment_status'] ?? 'Chưa thanh toán') ?>)</div>
                 </div>
                 <a href="?action=my_orders" class="btn btn-sm btn-outline-secondary">Đóng chi tiết</a>
@@ -103,7 +108,7 @@ foreach (($orders ?? []) as $o) {
                                 </span>
                             </td>
                             <td>
-                                <span class="badge rounded-pill <?= ($order['status'] ?? '') === 'Đã giao' ? 'text-bg-success' : (($order['status'] ?? '') === 'Đã hủy' ? 'text-bg-secondary' : 'text-bg-danger-subtle text-danger') ?>">
+                                <span class="badge rounded-pill <?= order_status_badge_class((string)($order['status'] ?? '')) ?>">
                                     <?= view_escape($statusLabels[$order['status'] ?? ''] ?? $order['status']) ?>
                                 </span>
                             </td>

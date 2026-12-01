@@ -1,6 +1,22 @@
-<?php $product = $product ?? []; $pageTitle = ($product['name'] ?? 'Chi tiết sản phẩm') . ' — FASHIONSHOP'; $activePage = 'collection'; include __DIR__ . '/../layouts/header.php'; ?>
+<?php
+$product = (isset($product) && is_array($product)) ? $product : [];
+$variants = (isset($variants) && is_array($variants)) ? $variants : [];
+$pageTitle = (!empty($product['name']) ? $product['name'] : 'Không tìm thấy sản phẩm') . ' — FASHIONSHOP';
+$activePage = 'collection';
+include __DIR__ . '/../layouts/header.php';
+?>
 <main class="py-4 py-lg-5">
     <div class="container">
+        <?php if (empty($product)): ?>
+        <div class="text-center py-5 bg-white border rounded-4 shadow-sm">
+            <i class="bi bi-box-seam fs-1 text-muted" aria-hidden="true"></i>
+            <h1 class="h4 mt-3">Không tìm thấy sản phẩm</h1>
+            <p class="text-secondary text-muted-soft mb-4">Sản phẩm có thể đã bị xóa hoặc đường dẫn không hợp lệ.</p>
+            <a href="?action=collection" class="btn btn-danger brand-red-button btn-wine rounded-pill px-4">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại bộ sưu tập
+            </a>
+        </div>
+        <?php else: ?>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb small">
                 <li class="breadcrumb-item">
@@ -18,28 +34,38 @@
         </nav>
         <div class="row g-5 mt-1">
             <div class="col-lg-7">
-                <div class="rounded-3 overflow-hidden bg-light">
-                    <img class="w-100" src="<?= view_escape($product['image'] ?? 'assets/Images/sneaker_white.jpg') ?>" alt="<?= view_escape($product['name'] ?? 'Sản phẩm') ?>">
+                <div class="rounded-4 overflow-hidden bg-light border">
+                    <?php if (!empty($product['image'])): ?>
+                    <img class="w-100 object-fit-cover" src="<?= view_escape($product['image']) ?>" alt="<?= view_escape($product['name'] ?? 'Sản phẩm') ?>">
+                    <?php else: ?>
+                    <div class="ratio ratio-1x1 d-flex align-items-center justify-content-center text-secondary">
+                        <i class="bi bi-image fs-1" aria-hidden="true"></i>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="col-lg-5">
                 <div class="eyebrow small text-uppercase fw-bold text-danger brand-red-text mb-2">
                     <?= view_escape($product['category'] ?? 'Bộ sưu tập Fashion Shop') ?>
+                    <?php if (!empty($product['sub_category'])): ?>
+                    · <?= view_escape($product['sub_category']) ?>
+                    <?php endif; ?>
                 </div>
                 <h1 class="display-5 mb-2">
                     <?= view_escape($product['name'] ?? 'Tên sản phẩm') ?>
                 </h1>
-                <div class="d-flex align-items-center gap-2 mb-3">
-                    <span class="text-warning">★★★★★</span>
-                    <span class="small text-secondary text-muted-soft">(<?= (int)($product['review_count'] ?? 0) ?> đánh giá)</span>
-                </div>
                 <div class="h3 text-danger brand-red-text mb-4">
                 <?= number_format((float)($product['price'] ?? 0), 0, ',', '.') ?>₫</div>
                 <p class="text-secondary text-muted-soft">
                     <?= nl2br(view_escape($product['description'] ?? 'Mô tả chất liệu và phong cách sản phẩm.')) ?>
                 </p>
                 <hr class="my-4">
-                <form action="?action=add_to_cart" method="post" id="product-variant-form" data-variant-form data-variants="<?= view_escape(json_encode($variants ?? [], JSON_UNESCAPED_UNICODE)) ?>">
+                <?php if (empty($variants)): ?>
+                <div class="alert alert-warning mb-0" role="status">
+                    <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Sản phẩm hiện chưa có phân loại size/màu để đặt mua.
+                </div>
+                <?php else: ?>
+                <form action="?action=add_to_cart" method="post" id="product-variant-form" data-variant-form data-variants="<?= view_escape(json_encode($variants, JSON_UNESCAPED_UNICODE)) ?>">
                     <?= !empty($csrfToken) ? '<input type="hidden" name="csrf_token" value="'.view_escape($csrfToken).'">' : '' ?>
                     <input type="hidden" name="product_id" value="<?= (int)($product['id'] ?? 0) ?>">
                     <input type="hidden" name="variant_id" id="selected-variant-id" value="">
@@ -50,11 +76,10 @@
                             <span id="selected-color-label" class="small text-secondary text-muted-soft">Chọn màu</span>
                         </div>
                         <div id="variant-colors" class="variant-options d-flex flex-wrap gap-2" role="group" aria-label="Chọn màu sắc">
-                            <?php $colors = array_unique(array_column($variants ?? [], 'color')); foreach ($colors as $color): ?>
-                            <button class="variant-color-option btn btn-outline-secondary btn-sm" type="button" data-variant-color="<?= view_escape($color) ?>">
-                            <span class="d-inline-block rounded-circle border me-1">
-                            </span>
-                            <?= view_escape($color) ?>
+                            <?php $colors = array_unique(array_column($variants, 'color')); foreach ($colors as $color): ?>
+                            <button class="variant-color-option btn btn-outline-secondary btn-sm d-inline-flex align-items-center" type="button" data-variant-color="<?= view_escape($color) ?>">
+                                <span class="color-swatch-dot d-inline-block rounded-circle border me-2" style="background-color: <?= view_escape(variant_color_hex((string)$color)) ?>;"></span>
+                                <span><?= view_escape($color) ?></span>
                             </button>
                             <?php endforeach; ?>
                         </div>
@@ -66,7 +91,7 @@
                             <button class="btn btn-link btn-sm p-0 text-secondary text-muted-soft" type="button" data-bs-toggle="modal" data-bs-target="#sizeGuide">Hướng dẫn chọn size</button>
                         </div>
                         <div id="variant-sizes" class="variant-options d-flex flex-wrap gap-2" role="group" aria-label="Chọn kích cỡ">
-                            <?php $sizes = array_unique(array_column($variants ?? [], 'size')); foreach ($sizes as $size): ?>
+                            <?php $sizes = array_unique(array_column($variants, 'size')); foreach ($sizes as $size): ?>
                             <button class="variant-size-option btn btn-outline-secondary btn-sm px-3" type="button" data-variant-size="<?= view_escape($size) ?>" data-variant-size-choice="<?= view_escape($size) ?>">
                             <?= view_escape($size) ?>
                             </button>
@@ -75,7 +100,7 @@
                         <div id="variant-stock-message" class="small mt-2 text-secondary text-muted-soft" aria-live="polite">Vui lòng chọn màu và kích cỡ để kiểm tra tồn kho.</div>
                     </div>
                     <script type="application/json" id="product-variants-data">
-                        <?= json_encode($variants ?? [], JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_UNESCAPED_UNICODE) ?>
+                        <?= json_encode($variants, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_UNESCAPED_UNICODE) ?>
                     </script>
                     <div class="row align-items-end g-3">
                         <div class="col-4">
@@ -90,6 +115,7 @@
                     <div class="small text-danger brand-red-text mt-2" id="variant-error" aria-live="polite">
                     </div>
                 </form>
+                <?php endif; ?>
                 <div class="d-flex gap-4 border-top mt-4 pt-4 small">
                     <span>
                     <span class="me-2" aria-hidden="true">🚚</span>Giao hàng toàn quốc</span>
@@ -109,6 +135,7 @@
                 </div>
             </div>
         </section>
+        <?php endif; ?>
     </div>
 </main>
 <div class="modal fade" id="sizeGuide" tabindex="-1" aria-labelledby="sizeGuideTitle" aria-hidden="true">

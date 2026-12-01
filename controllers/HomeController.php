@@ -98,7 +98,7 @@ class HomeController
         $productModel = new ProductModel();
         $variantModel = new VariantModel();
 
-        $product = $productModel->getById($id);
+        $product = $productModel->getById($id) ?: [];
         $variants = $variantModel->getVariantsByProductId($id);
 
         include __DIR__ . '/../views/client/product_detail.php';

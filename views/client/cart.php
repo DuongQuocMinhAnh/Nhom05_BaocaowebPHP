@@ -4,6 +4,12 @@
         <div class="eyebrow small text-uppercase fw-bold text-danger brand-red-text mb-2">Túi đồ của bạn</div>
         <h1 class="display-5 mb-4">GIỎ HÀNG <span class="text-secondary text-muted-soft fs-4">(<?= count($cartItems ?? []) ?>)</span>
         </h1>
+        <?php if (!empty($cartFlash)): ?>
+        <div class="alert alert-<?= view_escape($cartFlash['type'] ?? 'info') ?> alert-dismissible fade show" role="status">
+            <?= view_escape($cartFlash['message'] ?? '') ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+        <?php endif; ?>
         <?php if (!empty($cartItems)): ?>
         <div class="row g-4">
             <div class="col-lg-8">
@@ -25,7 +31,13 @@
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center gap-3">
-                                        <img src="<?= view_escape($item['image'] ?? '') ?>" alt="" width="76" height="88" class="rounded">
+                                        <?php if (!empty($item['image'])): ?>
+                                        <img src="<?= view_escape($item['image']) ?>" alt="" width="76" height="88" class="rounded object-fit-cover bg-light border">
+                                        <?php else: ?>
+                                        <span class="cart-thumb-fallback rounded bg-light border text-secondary">
+                                            <i class="bi bi-image fs-4" aria-hidden="true"></i>
+                                        </span>
+                                        <?php endif; ?>
                                         <div>
                                             <a class="text-dark text-decoration-none fw-semibold" href="?action=detail&id=<?= (int)$item['product_id'] ?>">
                                             <?= view_escape($item['name']) ?>

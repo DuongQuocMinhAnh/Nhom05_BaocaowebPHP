@@ -6,7 +6,7 @@
                 <div class="card shadow-sm border-0 admin-card rounded-4 p-4 p-lg-5">
                     <div class="text-center mb-4">
                         <div class="eyebrow small text-uppercase fw-bold text-danger brand-red-text">Gia nhập Fashion Shop</div>
-                        <h1 class="h2 mt-2">TẠO TÀI KHOẢN</h1>
+                        <h1 class="h2 fw-bold mt-2">TẠO TÀI KHOẢN</h1>
                         <p class="small text-secondary text-muted-soft">Lưu thông tin giao hàng và theo dõi hành trình đơn hàng.</p>
                     </div>
                     <?php if (!empty($error)): ?>
@@ -63,6 +63,11 @@
                     <p class="text-center small mt-4 mb-0">Đã có tài khoản? <a href="?action=login" class="fw-bold text-danger brand-red-text">Đăng nhập</a>
                     </p>
                 </div>
+                <p class="text-center small text-secondary text-muted-soft mt-3">
+                    <a href="?action=home" class="text-secondary text-muted-soft text-decoration-none">
+                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay về cửa hàng
+                    </a>
+                </p>
             </div>
         </div>
     </div>

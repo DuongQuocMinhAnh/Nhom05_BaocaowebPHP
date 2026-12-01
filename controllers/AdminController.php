@@ -19,6 +19,12 @@ class AdminController
         }
     }
 
+    private function setFlash(string $message, string $type = 'success'): void
+    {
+        $_SESSION['admin_flash'] = $message;
+        $_SESSION['admin_flash_type'] = $type;
+    }
+
     private function pullFlash(): ?string
     {
         $msg = $_SESSION['admin_flash'] ?? null;
@@ -26,11 +32,31 @@ class AdminController
         return $msg;
     }
 
+    private function pullFlashType(): string
+    {
+        $type = (string)($_SESSION['admin_flash_type'] ?? 'success');
+        unset($_SESSION['admin_flash_type']);
+        return $type;
+    }
+
+    private function buildVariantsRedirect(int $productId, string $stock = ''): string
+    {
+        $query = ['action' => 'admin_variants'];
+        if ($productId > 0) {
+            $query['product_id'] = $productId;
+        }
+        if ($stock !== '') {
+            $query['stock'] = $stock;
+        }
+        return BASE_URL . '?' . http_build_query($query);
+    }
+
     // 1. Dashboard thống kê
     public function admin_dashboard(): void
     {
         $this->checkAdmin();
         $flashMessage = $this->pullFlash();
+        $flashType = $this->pullFlashType();
 
         $selectedMonth = trim((string)($_GET['month'] ?? date('Y-m')));
         if (!preg_match('/^\d{4}-\d{2}$/', $selectedMonth)) {
@@ -112,6 +138,7 @@ class AdminController
     {
         $this->checkAdmin();
         $flashMessage = $this->pullFlash();
+        $flashType = $this->pullFlashType();
 
         $productModel = new ProductModel();
         $editId = (int)($_GET['edit'] ?? 0);
@@ -142,26 +169,49 @@ class AdminController
             $name        = trim($_POST['name'] ?? '');
             $category    = trim($_POST['category'] ?? '');
             $subCategory = trim($_POST['sub_category'] ?? '');
-            $price       = (float)($_POST['price'] ?? 0);
+            $priceRaw    = $_POST['price'] ?? '';
+            $price       = is_numeric($priceRaw) ? (float)$priceRaw : -1;
             $description = trim($_POST['description'] ?? '');
+
+            if ($name === '' || $category === '' || $subCategory === '' || $price < 0) {
+                $this->setFlash('Vui lòng nhập đầy đủ tên, danh mục, phân loại và giá bán hợp lệ.', 'danger');
+                $redirect = BASE_URL . '?action=admin_products' . ($id > 0 ? '&edit=' . $id : '');
+                header('Location: ' . $redirect);
+                exit;
+            }
 
             // Xử lý upload ảnh nếu có
             $imagePath = null;
-            if (!empty($_FILES['image']['name']) && ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
-                $allowedExt = ['jpg', 'jpeg', 'png', 'webp'];
-                $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
-                if (in_array($ext, $allowedExt, true)) {
-                    $uploadDir = __DIR__ . '/../assets/uploads/';
-                    if (!is_dir($uploadDir)) {
-                        mkdir($uploadDir, 0777, true);
-                    }
-                    $safeName = preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($_FILES['image']['name']));
-                    $fileName = time() . '_' . $safeName;
-                    $targetFile = $uploadDir . $fileName;
-                    if (move_uploaded_file($_FILES['image']['tmp_name'], $targetFile)) {
-                        $imagePath = 'assets/uploads/' . $fileName;
-                    }
+            $fileError = $_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE;
+            if ($fileError !== UPLOAD_ERR_NO_FILE) {
+                if ($fileError !== UPLOAD_ERR_OK) {
+                    $this->setFlash('Tải ảnh lên thất bại (mã lỗi ' . (int)$fileError . ').', 'danger');
+                    $redirect = BASE_URL . '?action=admin_products' . ($id > 0 ? '&edit=' . $id : '');
+                    header('Location: ' . $redirect);
+                    exit;
                 }
+                $allowedExt = ['jpg', 'jpeg', 'png', 'webp'];
+                $ext = strtolower(pathinfo((string)($_FILES['image']['name'] ?? ''), PATHINFO_EXTENSION));
+                if (!in_array($ext, $allowedExt, true)) {
+                    $this->setFlash('Chỉ hỗ trợ ảnh định dạng JPG, PNG hoặc WebP.', 'danger');
+                    $redirect = BASE_URL . '?action=admin_products' . ($id > 0 ? '&edit=' . $id : '');
+                    header('Location: ' . $redirect);
+                    exit;
+                }
+                $uploadDir = __DIR__ . '/../assets/uploads/';
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0777, true);
+                }
+                $safeName = preg_replace('/[^a-zA-Z0-9._-]/', '_', basename((string)$_FILES['image']['name']));
+                $fileName = time() . '_' . $safeName;
+                $targetFile = $uploadDir . $fileName;
+                if (!move_uploaded_file($_FILES['image']['tmp_name'], $targetFile)) {
+                    $this->setFlash('Không thể lưu file ảnh tải lên.', 'danger');
+                    $redirect = BASE_URL . '?action=admin_products' . ($id > 0 ? '&edit=' . $id : '');
+                    header('Location: ' . $redirect);
+                    exit;
+                }
+                $imagePath = 'assets/uploads/' . $fileName;
             }
 
             $productModel = new ProductModel();
@@ -171,10 +221,10 @@ class AdminController
                     $imagePath = $old['image'] ?? null;
                 }
                 $productModel->updateProduct($id, $name, $category, $subCategory, $price, $imagePath, $description);
-                $_SESSION['admin_flash'] = 'Đã cập nhật sản phẩm "' . $name . '".';
+                $this->setFlash('Đã cập nhật sản phẩm "' . $name . '".');
             } else {
                 $productModel->createProduct($name, $category, $subCategory, $price, $imagePath, $description);
-                $_SESSION['admin_flash'] = 'Đã thêm sản phẩm mới "' . $name . '".';
+                $this->setFlash('Đã thêm sản phẩm mới "' . $name . '".');
             }
         }
 
@@ -191,7 +241,7 @@ class AdminController
         if ($id > 0) {
             $productModel = new ProductModel();
             $productModel->deleteProduct($id);
-            $_SESSION['admin_flash'] = 'Đã xóa sản phẩm #' . $id . '.';
+            $this->setFlash('Đã xóa sản phẩm #' . $id . '.');
         }
 
         header('Location: ' . BASE_URL . '?action=admin_products');
@@ -203,6 +253,7 @@ class AdminController
     {
         $this->checkAdmin();
         $flashMessage = $this->pullFlash();
+        $flashType = $this->pullFlashType();
 
         $productId = (int)($_GET['product_id'] ?? 0);
         $stock = trim((string)($_GET['stock'] ?? ''));
@@ -235,15 +286,20 @@ class AdminController
             $color         = trim($_POST['color'] ?? '');
             $stockQuantity = max(0, (int)($_POST['stock_quantity'] ?? 0));
 
-            if ($productId > 0 && $size !== '' && $color !== '') {
+            if ($productId <= 0 || $size === '' || $color === '') {
+                $this->setFlash('Vui lòng chọn sản phẩm, nhập size và màu sắc hợp lệ.', 'danger');
+            } else {
                 $variantModel = new VariantModel();
-                $variantModel->createVariant($productId, $size, $color, $stockQuantity);
-                $_SESSION['admin_flash'] = 'Đã thêm biến thể (' . $color . ' / ' . $size . ').';
+                if ($variantModel->existsVariant($productId, $size, $color)) {
+                    $this->setFlash('Biến thể (' . $color . ' / ' . $size . ') đã tồn tại cho sản phẩm này.', 'warning');
+                } else {
+                    $variantModel->createVariant($productId, $size, $color, $stockQuantity);
+                    $this->setFlash('Đã thêm biến thể (' . $color . ' / ' . $size . ').');
+                }
             }
         }
 
-        $redirect = BASE_URL . '?action=admin_variants' . ($productId > 0 ? '&product_id=' . $productId : '');
-        header('Location: ' . $redirect);
+        header('Location: ' . $this->buildVariantsRedirect($productId));
         exit;
     }
 
@@ -252,6 +308,7 @@ class AdminController
     {
         $this->checkAdmin();
         $filterProductId = (int)($_POST['filter_product_id'] ?? 0);
+        $filterStock = trim((string)($_POST['filter_stock'] ?? ''));
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id            = (int)($_POST['id'] ?? 0);
@@ -262,13 +319,12 @@ class AdminController
                 $v = $variantModel->getVariantById($id);
                 if ($v) {
                     $variantModel->updateVariant($id, (int)$v['product_id'], $v['size'], $v['color'], $stockQuantity);
-                    $_SESSION['admin_flash'] = 'Đã cập nhật tồn kho biến thể #' . $id . ' thành ' . $stockQuantity . '.';
+                    $this->setFlash('Đã cập nhật tồn kho biến thể #' . $id . ' thành ' . $stockQuantity . '.');
                 }
             }
         }
 
-        $redirect = BASE_URL . '?action=admin_variants' . ($filterProductId > 0 ? '&product_id=' . $filterProductId : '');
-        header('Location: ' . $redirect);
+        header('Location: ' . $this->buildVariantsRedirect($filterProductId, $filterStock));
         exit;
     }
 
@@ -277,16 +333,16 @@ class AdminController
     {
         $this->checkAdmin();
         $filterProductId = (int)($_POST['filter_product_id'] ?? 0);
+        $filterStock = trim((string)($_POST['filter_stock'] ?? ''));
 
         $id = (int)($_POST['id'] ?? $_GET['id'] ?? 0);
         if ($id > 0) {
             $variantModel = new VariantModel();
             $variantModel->deleteVariant($id);
-            $_SESSION['admin_flash'] = 'Đã xóa biến thể #' . $id . '.';
+            $this->setFlash('Đã xóa biến thể #' . $id . '.');
         }
 
-        $redirect = BASE_URL . '?action=admin_variants' . ($filterProductId > 0 ? '&product_id=' . $filterProductId : '');
-        header('Location: ' . $redirect);
+        header('Location: ' . $this->buildVariantsRedirect($filterProductId, $filterStock));
         exit;
     }
 
@@ -295,6 +351,7 @@ class AdminController
     {
         $this->checkAdmin();
         $flashMessage = $this->pullFlash();
+        $flashType = $this->pullFlashType();
 
         $filters = [
             'status'         => trim((string)($_GET['status'] ?? '')),
@@ -319,19 +376,31 @@ class AdminController
     {
         $this->checkAdmin();
         $flashMessage = $this->pullFlash();
+        $flashType = $this->pullFlashType();
 
         $id = (int)($_POST['id'] ?? $_GET['id'] ?? 0);
         $orderModel = new OrderModel();
 
         // Khi admin bấm cập nhật trạng thái
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && $id > 0) {
-            $status = $_POST['status'] ?? 'Chờ duyệt';
+            $allowedStatuses = ['Chờ duyệt', 'Đang giao', 'Đã giao', 'Đã hủy'];
+            $allowedPaymentStatuses = ['Chưa thanh toán', 'Đã thanh toán'];
+            $status = trim((string)($_POST['status'] ?? 'Chờ duyệt'));
             $paymentStatus = isset($_POST['payment_status']) && $_POST['payment_status'] !== ''
-                ? (string)$_POST['payment_status']
+                ? trim((string)$_POST['payment_status'])
                 : null;
 
-            $orderModel->updateOrderStatus($id, $status, $paymentStatus);
-            $_SESSION['admin_flash'] = 'Đã cập nhật trạng thái đơn hàng #' . $id . '.';
+            if (!in_array($status, $allowedStatuses, true)
+                || ($paymentStatus !== null && !in_array($paymentStatus, $allowedPaymentStatuses, true))) {
+                $this->setFlash('Trạng thái đơn hàng hoặc thanh toán không hợp lệ.', 'danger');
+            } else {
+                try {
+                    $orderModel->updateOrderStatus($id, $status, $paymentStatus);
+                    $this->setFlash('Đã cập nhật trạng thái đơn hàng #' . $id . '.');
+                } catch (Throwable $e) {
+                    $this->setFlash($e->getMessage(), 'danger');
+                }
+            }
 
             if (($_POST['redirect'] ?? '') === 'orders') {
                 header('Location: ' . BASE_URL . '?action=admin_orders');

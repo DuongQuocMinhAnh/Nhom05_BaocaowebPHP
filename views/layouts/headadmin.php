@@ -1,12 +1,7 @@
 <?php
 // Admin layout header & sidebar.
 // Expected optional variables: $pageTitle, $activeAdmin, $currentUser.
-if (!function_exists('view_escape')) {
-    function view_escape($value): string
-    {
-        return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
-    }
-}
+require_once __DIR__ . '/helpers.php';
 $pageTitle = $pageTitle ?? 'Quản trị — FASHIONSHOP';
 $activeAdmin = $activeAdmin ?? 'dashboard';
 $currentUser = $currentUser ?? ($_SESSION['user'] ?? null);
@@ -48,7 +43,7 @@ $currentSectionLabel = $sectionTitles[$activeAdmin] ?? 'Bảng điều khiển';
                 <i class="bi bi-list fs-5"></i>
             </button>
             <a class="d-flex align-items-center gap-2 text-decoration-none text-white" href="?action=admin_dashboard">
-                <span class="display-font fw-bold fs-3 lh-1 mb-0">FASHIONSHOP</span>
+                <span class="brand-mint-text display-font fw-bold fs-3 lh-1 mb-0">FASHIONSHOP</span>
                 <span class="badge bg-danger text-uppercase admin-role-badge">Admin</span>
             </a>
             <span class="text-white-50 d-none d-md-inline">|</span>

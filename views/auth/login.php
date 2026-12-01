@@ -6,7 +6,7 @@
                 <div class="card shadow-sm border-0 admin-card rounded-4 p-4 p-lg-5">
                     <div class="text-center mb-4">
                         <div class="eyebrow small text-uppercase fw-bold text-danger brand-red-text">Chào mừng trở lại</div>
-                        <h1 class="h2 mt-2">ĐĂNG NHẬP</h1>
+                        <h1 class="h2 fw-bold mt-2">ĐĂNG NHẬP</h1>
                         <p class="small text-secondary text-muted-soft">Đăng nhập để theo dõi đơn hàng và lưu lựa chọn của bạn.</p>
                     </div>
                     <?php if (!empty($error)): ?>
@@ -31,7 +31,7 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1">
+                                <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1" <?= !empty($rememberChecked) ? 'checked' : '' ?>>
                                 <label class="form-check-label small" for="remember">Ghi nhớ đăng nhập</label>
                             </div>
                             <a class="small text-danger brand-red-text text-decoration-none" href="?action=forgot_password">Quên mật khẩu?</a>
@@ -42,8 +42,9 @@
                     </p>
                 </div>
                 <p class="text-center small text-secondary text-muted-soft mt-3">
-                    <a href="?action=home" class="text-secondary text-muted-soft">
-                    <span class="me-1" aria-hidden="true">←</span>Quay về cửa hàng</a>
+                    <a href="?action=home" class="text-secondary text-muted-soft text-decoration-none">
+                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay về cửa hàng
+                    </a>
                 </p>
             </div>
         </div>

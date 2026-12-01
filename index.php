@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ĐỒ ÁN LẬP TRÌNH WEB PHP - NHÓM 05
  * Thành viên phụ trách: Minh Anh
@@ -22,13 +23,13 @@ require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/CartController.php';
 require_once __DIR__ . '/controllers/AdminController.php';
 
-// 5. Lấy hành động (action) từ thanh địa chỉ URL, mặc định là 'login'
-$action = $_GET['action'] ?? 'login';
+// 5. Lấy hành động (action) từ thanh địa chỉ URL, mặc định là 'home'
+$action = $_GET['action'] ?? 'home';
 
 // Hỗ trợ thêm trường hợp dùng ?route=/... từ giao diện cũ
 if (isset($_GET['route'])) {
     $route = trim($_GET['route'], '/');
-    $action = ($route === '') ? 'login' : str_replace('/', '_', $route);
+    $action = ($route === '') ? 'home' : str_replace('/', '_', $route);
     if ($action === 'product') $action = 'detail';
     if ($action === 'my-orders') $action = 'my_orders';
     if ($action === 'cart_add') $action = 'add_to_cart';

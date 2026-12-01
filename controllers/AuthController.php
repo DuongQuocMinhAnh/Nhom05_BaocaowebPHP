@@ -7,19 +7,37 @@ require_once __DIR__ . '/../models/UserModel.php';
 
 class AuthController
 {
+    private function redirectAuthenticatedUser(array $user): void
+    {
+        if (($user['role'] ?? '') === 'admin') {
+            header('Location: ' . BASE_URL . '?action=admin_dashboard');
+        } else {
+            header('Location: ' . BASE_URL . '?action=home');
+        }
+        exit;
+    }
+
     // 1. Đăng nhập
     public function login(): void
     {
+        if (!empty($_SESSION['user'])) {
+            $this->redirectAuthenticatedUser($_SESSION['user']);
+        }
+
         $error = null;
         $success = $_SESSION['auth_success'] ?? null;
         unset($_SESSION['auth_success']);
-        $old = [];
+        $rememberedEmail = trim((string)($_COOKIE['remember_email'] ?? ''));
+        $old = ['email' => $rememberedEmail];
+        $rememberChecked = ($rememberedEmail !== '');
 
         // Khi người dùng bấm nút Đăng nhập
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $email = trim($_POST['email'] ?? '');
             $password = $_POST['password'] ?? '';
+            $remember = !empty($_POST['remember']);
             $old['email'] = $email;
+            $rememberChecked = $remember;
 
             $userModel = new UserModel();
             $user = $userModel->findByEmail($email);
@@ -29,13 +47,14 @@ class AuthController
                 session_regenerate_id(true); // Làm mới session ID chống tấn công giả mạo
                 $_SESSION['user'] = $user;  // Lưu người dùng vào session
 
-                // Phân quyền: admin vào trang admin, khách về trang chủ
-                if ($user['role'] === 'admin') {
-                    header('Location: ' . BASE_URL . '?action=admin_dashboard');
+                if ($remember) {
+                    setcookie('remember_email', $email, time() + 86400 * 30, '/');
                 } else {
-                    header('Location: ' . BASE_URL . '?action=home');
+                    setcookie('remember_email', '', time() - 3600, '/');
                 }
-                exit;
+
+                // Phân quyền: admin vào trang admin, khách về trang chủ
+                $this->redirectAuthenticatedUser($user);
             } else {
                 $error = 'Email hoặc mật khẩu không đúng!';
             }
@@ -47,6 +66,10 @@ class AuthController
     // 2. Đăng ký
     public function register(): void
     {
+        if (!empty($_SESSION['user'])) {
+            $this->redirectAuthenticatedUser($_SESSION['user']);
+        }
+
         $errors = [];
         $old = [];
 

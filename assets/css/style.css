@@ -22,6 +22,10 @@ body {
     background-color: #fafbfc;
 }
 
+body.brand-theme > main {
+    flex: 1 0 auto;
+}
+
 .display-font {
     font-family: 'Teko', sans-serif;
     letter-spacing: 0.5px;
@@ -205,6 +209,42 @@ body {
 
 .admin-card {
     border-radius: 14px;
+}
+
+.brand-red-text {
+    color: var(--brand-red) !important;
+}
+
+.brand-mint-text {
+    color: var(--brand-mint) !important;
+}
+
+.text-muted-soft {
+    color: #6c757d !important;
+}
+
+.color-swatch-dot {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+
+.product-thumb-fallback {
+    width: 52px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.cart-thumb-fallback {
+    width: 76px;
+    height: 88px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
 .btn-danger,

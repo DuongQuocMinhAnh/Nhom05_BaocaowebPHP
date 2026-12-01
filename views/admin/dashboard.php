@@ -2,12 +2,6 @@
 $pageTitle = 'Tổng quan quản trị — FASHIONSHOP';
 $activeAdmin = 'dashboard';
 include __DIR__ . '/../layouts/headadmin.php';
-$statusBadgeClass = [
-    'Chờ duyệt' => 'text-bg-warning',
-    'Đang giao' => 'text-bg-info',
-    'Đã giao'   => 'text-bg-success',
-    'Đã hủy'    => 'text-bg-secondary',
-];
 ?>
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
     <div>
@@ -25,12 +19,7 @@ $statusBadgeClass = [
     </form>
 </div>
 
-<?php if (!empty($flashMessage)): ?>
-<div class="alert alert-success alert-dismissible fade show" role="status">
-    <i class="bi bi-check-circle me-2" aria-hidden="true"></i><?= view_escape($flashMessage) ?>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-</div>
-<?php endif; ?>
+<?php render_flash_alert($flashMessage ?? null, $flashType ?? 'success'); ?>
 
 <div class="row g-3 mb-4">
     <?php foreach (($stats ?? []) as $stat): ?>
@@ -60,7 +49,7 @@ $statusBadgeClass = [
                     <h2 class="h5 fw-bold mb-1">Doanh thu theo tháng</h2>
                     <p class="small text-secondary mb-0">Tổng hợp doanh thu các đơn đã giao trong năm <?= view_escape($selectedYear ?? date('Y')) ?></p>
                 </div>
-                <span class="badge rounded-pill text-bg-danger bg-opacity-10 text-danger px-3 py-2">
+                <span class="badge rounded-pill bg-danger bg-opacity-10 text-danger px-3 py-2">
                     Năm <?= view_escape($selectedYear ?? date('Y')) ?>
                 </span>
             </div>
@@ -87,7 +76,7 @@ $statusBadgeClass = [
                     <div class="min-w-0">
                         <div class="fw-semibold text-truncate">#<?= (int)$order['id'] ?> · <?= view_escape($order['customer_name']) ?></div>
                         <div class="small text-secondary mt-1">
-                            <span class="badge rounded-pill <?= $statusBadgeClass[$order['status'] ?? ''] ?? 'text-bg-secondary' ?> me-1">
+                            <span class="badge rounded-pill <?= order_status_badge_class((string)($order['status'] ?? '')) ?> me-1">
                                 <?= view_escape($order['status'] ?? '') ?>
                             </span>
                             <span><?= view_escape($order['created_at']) ?></span>
