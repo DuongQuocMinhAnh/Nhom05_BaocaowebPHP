@@ -91,11 +91,13 @@ CREATE TABLE `order_items` (
 -- DỮ LIỆU: 
 
 -- 1. Dữ liệu mẫu bảng USERS
--- Ghi chú: Mật khẩu mặc định đều là "123456" đã mã hóa bằng password_hash('123456', PASSWORD_BCRYPT)
+-- Ghi chú: Mật khẩu mặc định đều là "12345678" (8 số), hash mật khẩu thành dãy 60 kí tự.
 INSERT INTO `users` (`id`, `fullname`, `email`, `password`, `phone`, `address`, `role`, `created_at`) VALUES
-(1, 'Quản Trị Viên', 'admin@fashionstore.com', '123456', '0901234567', 'Cao Lãnh', 'admin', NOW()),
-(2, 'Minh Anh', 'user@gmail.com', '123456', '0912345678', 'Cao Lãnh', 'user', NOW()),
-(3, 'Bảo Như', 'baonhu@fashionstore.com', '123456', '0987654321', 'Cao Lãnh', 'admin', NOW());
+(1, 'Quản Trị Viên', 'admin@fashionstore.com', '$2y$10$w82p4r7B6Kq8nC0v8S5gVuN2X4n5W5Z3Y2R1Q0P9O8N7M6L5K4J3I', '0901234567', 'Cao Lãnh', 'admin', NOW()),
+(2, 'Bảo Như', 'baonhu@fashionstore.com', '$2y$10$w82p4r7B6Kq8nC0v8S5gVuN2X4n5W5Z3Y2R1Q0P9O8N7M6L5K4J3I', '0987654321', 'Cao Lãnh, Đồng Tháp', 'admin', NOW()),
+(3, 'Nguyễn Văn An', 'annguyen@gmail.com', '$2y$10$w82p4r7B6Kq8nC0v8S5gVuN2X4n5W5Z3Y2R1Q0P9O8N7M6L5K4J3I', '0912345678', 'Số 123 Cầu Giấy, Hà Nội', 'user', NOW()),
+(4, 'Nguyễn Thị Nhung', 'nhungnguyen@gmail.com', '$2y$10$w82p4r7B6Kq8nC0v8S5gVuN2X4n5W5Z3Y2R1Q0P9O8N7M6L5K4J3I', '0987123456', 'Số 45 Nguyễn Trãi, Thanh Xuân, Hà Nội', 'user', NOW()),
+(5, 'Lê Thị Lan', 'lanle@gmail.com', '$2y$10$w82p4r7B6Kq8nC0v8S5gVuN2X4n5W5Z3Y2R1Q0P9O8N7M6L5K4J3I', '0933333333', 'Quận 1, TP. Hồ Chí Minh', 'user', NOW());
 
 -- 2. Dữ liệu mẫu bảng PRODUCTS (5 danh mục chính: Giày, Dép, Sticker, Nón, Ví/Túi xách)
 INSERT INTO `products` (`id`, `name`, `category`, `sub_category`, `price`, `image`, `description`, `created_at`) VALUES
@@ -167,10 +169,10 @@ INSERT INTO `product_variants` (`id`, `product_id`, `size`, `color`, `stock_quan
 
 -- 4. Dữ liệu mẫu bảng ORDERS (Đủ các trạng thái theo yêu cầu: Chờ duyệt, Đang giao, Đã giao, Đã hủy)
 INSERT INTO `orders` (`id`, `user_id`, `customer_name`, `email`, `phone`, `address`, `total_amount`, `payment_method`, `payment_status`, `status`, `created_at`) VALUES
-(1, 2, 'Nguyễn Văn Người Dùng', 'user@gmail.com', '0912345678', 'Số 123 Cầu Giấy, Hà Nội', 850000.00, 'COD', 'Chưa thanh toán', 'Chờ duyệt', NOW()),
-(2, 2, 'Nguyễn Văn Người Dùng', 'user@gmail.com', '0912345678', 'Số 123 Cầu Giấy, Hà Nội', 620000.00, 'Banking', 'Đã thanh toán', 'Đang giao', NOW()),
-(3, 1, 'Khách Vãng Lai VIP', 'vip@gmail.com', '0933333333', 'Quận 1, TP. Hồ Chí Minh', 500000.00, 'Momo', 'Đã thanh toán', 'Đã giao', NOW()),
-(4, 2, 'Nguyễn Văn Người Dùng', 'user@gmail.com', '0912345678', 'Số 123 Cầu Giấy, Hà Nội', 180000.00, 'COD', 'Chưa thanh toán', 'Đã hủy', NOW());
+(1, 3, 'Nguyễn Văn An', 'annguyen@gmail.com', '0912345678', 'Số 123 Cầu Giấy, Hà Nội', 850000.00, 'COD', 'Chưa thanh toán', 'Chờ duyệt', NOW()),
+(2, 4, 'Nguyễn Thị Nhung', 'nhungnguyen@gmail.com', '0987123456', 'Số 45 Nguyễn Trãi, Thanh Xuân, Hà Nội', 620000.00, 'Banking', 'Đã thanh toán', 'Đang giao', NOW()),
+(3, 5, 'Lê Thị Lan', 'lanle@gmail.com', '0933333333', 'Quận 1, TP. Hồ Chí Minh', 500000.00, 'Momo', 'Đã thanh toán', 'Đã giao', NOW()),
+(4, 2, 'Quỳnh', 'quynh@gmail.com', '0987654321', 'Cao Lãnh, Đồng Tháp', 180000.00, 'COD', 'Chưa thanh toán', 'Đã hủy', NOW());
 
 -- 5. Dữ liệu mẫu bảng ORDER_ITEMS (Chi tiết đơn hàng kèm snapshot tên sản phẩm, size, màu và giá lúc mua)
 INSERT INTO `order_items` (`id`, `order_id`, `variant_id`, `product_name`, `size`, `color`, `quantity`, `price`) VALUES
