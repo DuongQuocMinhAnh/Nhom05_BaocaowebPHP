@@ -122,7 +122,7 @@ class ProductModel
                 LIMIT :limit";
 
         $stmt = $this->db->prepare($sql);
-        // Ép kiểu int và bind PARAM_INT vì PDO tắt emulate prepares
+        // Truyền tham số limit kiểu số nguyên
         $stmt->bindValue(':limit', max(1, $limit), PDO::PARAM_INT);
         $stmt->execute();
 
@@ -214,7 +214,7 @@ class ProductModel
         ?float $priceMin = null,
         ?float $priceMax = null
     ): array {
-        // Xây dựng câu truy vấn động an toàn với tham số ràng buộc cho collection.php
+        // Truy vấn lọc danh sách sản phẩm cho trang collection.php
         $sql = "SELECT p.id, p.name, p.category, p.sub_category, p.price, p.image, p.description, p.created_at,
                        COALESCE(sales.sold_qty, 0) AS sold_qty
                 FROM products p
@@ -239,7 +239,7 @@ class ProductModel
             $params[] = trim($subCategory);
         }
 
-        // Tìm kiếm theo tên hoặc mô tả sản phẩm bằng tham số LIKE ràng buộc
+        // Tìm kiếm theo tên, phân loại hoặc danh mục sản phẩm
         if ($keyword !== null && trim($keyword) !== '') {
             $where[] = "(p.name LIKE ? OR p.sub_category LIKE ? OR p.category LIKE ?)";
             $like = '%' . trim($keyword) . '%';
@@ -263,7 +263,7 @@ class ProductModel
             $sql .= " WHERE " . implode(" AND ", $where);
         }
 
-        // Chỉ cho phép các chiều sắp xếp nằm trong danh sách hợp lệ để chống SQL Injection
+        // Ánh xạ kiểu sắp xếp sang cột tương ứng trong CSDL
         $orderBy = match ($sort) {
             'price_asc'  => "p.price ASC, p.id ASC",
             'price_desc' => "p.price DESC, p.id DESC",
