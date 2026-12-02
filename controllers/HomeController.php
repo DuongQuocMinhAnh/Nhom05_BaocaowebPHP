@@ -175,7 +175,7 @@ class HomeController
 
         $_SESSION['newsletter_feedback'] = $response;
         $redirect = $_POST['redirect_url'] ?? ($_SERVER['HTTP_REFERER'] ?? (BASE_URL . '?action=home'));
-        // Tránh open redirect ra domain ngoài
+        // Chỉ chuyển hướng về các đường dẫn nội bộ trong website
         if (!str_starts_with($redirect, BASE_URL) && !str_starts_with($redirect, '?') && !str_starts_with($redirect, '/')) {
             $redirect = BASE_URL . '?action=home';
         }

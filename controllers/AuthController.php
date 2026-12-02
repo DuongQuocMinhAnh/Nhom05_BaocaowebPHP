@@ -69,9 +69,9 @@ class AuthController
 
             $user = $this->userModel->findByEmail($email);
 
-            // Kiểm tra mật khẩu bằng password_verify chuẩn bảo mật (hỗ trợ cả mật khẩu thường nếu có)
+            // Kiểm tra mật khẩu
             if ($user && (password_verify($password, $user['password']) || $password === $user['password'])) {
-                session_regenerate_id(true); // Làm mới session ID chống tấn công giả mạo
+                session_regenerate_id(true); // Làm mới session ID khi đăng nhập
                 unset(
                     $_SESSION['cart'],
                     $_SESSION['guest_order_ids'],
