@@ -27,11 +27,12 @@ body.brand-theme > main {
 }
 
 .display-font {
-    font-family: 'Teko', sans-serif;
+    font-family: 'Oswald', sans-serif;
     letter-spacing: 0.5px;
 }
 
 .site-nav {
+    z-index: 1030 !important;
     transition: background-color 0.3s ease, padding 0.3s ease;
 }
 

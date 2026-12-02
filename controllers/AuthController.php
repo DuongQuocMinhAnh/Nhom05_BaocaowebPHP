@@ -59,31 +59,30 @@ class AuthController
         $error = null;
         $success = $_SESSION['auth_success'] ?? null;
         unset($_SESSION['auth_success']);
-        $rememberedEmail = trim((string)($_COOKIE['remember_email'] ?? ''));
-        $old = ['email' => $rememberedEmail];
-        $rememberChecked = ($rememberedEmail !== '');
+        $old = ['email' => ''];
 
         // Khi người dùng bấm nút Đăng nhập
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $email = trim($_POST['email'] ?? '');
             $password = $_POST['password'] ?? '';
-            $remember = !empty($_POST['remember']);
             $old['email'] = $email;
-            $rememberChecked = $remember;
 
             $user = $this->userModel->findByEmail($email);
 
             // Kiểm tra mật khẩu bằng password_verify chuẩn bảo mật (hỗ trợ cả mật khẩu thường nếu có)
             if ($user && (password_verify($password, $user['password']) || $password === $user['password'])) {
                 session_regenerate_id(true); // Làm mới session ID chống tấn công giả mạo
+                unset(
+                    $_SESSION['cart'],
+                    $_SESSION['guest_order_ids'],
+                    $_SESSION['cart_flash'],
+                    $_SESSION['order_flash'],
+                    $_SESSION['checkout_errors'],
+                    $_SESSION['checkout_error'],
+                    $_SESSION['checkout_old']
+                );
                 $_SESSION['user'] = $user;  // Lưu người dùng vào session
                 $this->setCurrentUser($user);
-
-                if ($remember) {
-                    setcookie('remember_email', $email, time() + 86400 * 30, '/');
-                } else {
-                    setcookie('remember_email', '', time() - 3600, '/');
-                }
 
                 // Phân quyền: admin vào trang admin, khách về trang chủ
                 $this->redirectAuthenticatedUser($user);
@@ -104,6 +103,8 @@ class AuthController
 
         $errors = [];
         $old = [];
+        $notice = $_SESSION['auth_register_notice'] ?? null;
+        unset($_SESSION['auth_register_notice']);
 
         // Khi người dùng bấm nút Đăng ký
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -241,7 +242,17 @@ class AuthController
     // 4. Đăng xuất
     public function logout(): void
     {
-        unset($_SESSION['user']);
+        unset(
+            $_SESSION['user'],
+            $_SESSION['cart'],
+            $_SESSION['guest_order_ids'],
+            $_SESSION['cart_flash'],
+            $_SESSION['order_flash'],
+            $_SESSION['checkout_errors'],
+            $_SESSION['checkout_error'],
+            $_SESSION['checkout_old']
+        );
+        session_regenerate_id(true);
         $this->setCurrentUser(null);
         header('Location: ' . BASE_URL . '?action=login');
         exit;

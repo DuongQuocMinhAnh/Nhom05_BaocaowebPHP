@@ -78,35 +78,52 @@ $paymentStatusLabels = [
 
         <section class="card shadow-sm border-0 admin-card rounded-4 p-4">
             <h2 class="h5 fw-bold mb-3">Cập nhật trạng thái</h2>
+            <?php
+            $currentOrderStatus = (string)($order['status'] ?? 'Chờ duyệt');
+            $currentPaymentStatus = (string)($order['payment_status'] ?? 'Chưa thanh toán');
+            $allowedStatuses = OrderModel::getAllowedNextStatuses($currentOrderStatus);
+            $allowedPayments = OrderModel::getAllowedNextPaymentStatuses($currentPaymentStatus, $currentOrderStatus);
+            $isOrderLocked = (count($allowedStatuses) <= 1 && count($allowedPayments) <= 1);
+            ?>
             <form action="?action=admin_order_detail" method="post" class="row g-3 align-items-end">
                 <input type="hidden" name="id" value="<?= (int)($order['id'] ?? 0) ?>">
                 <div class="col-md-5">
                     <label class="form-label small fw-semibold" for="order-detail-status">Trạng thái giao hàng</label>
-                    <select class="form-select" id="order-detail-status" name="status">
+                    <select class="form-select" id="order-detail-status" name="status" <?= count($allowedStatuses) <= 1 ? 'disabled' : '' ?>>
                         <?php foreach ($statusLabels as $value => $label): ?>
-                        <option value="<?= view_escape($value) ?>" <?= (($order['status'] ?? '') === $value) ? 'selected' : '' ?>>
+                        <option value="<?= view_escape($value) ?>" <?= ($currentOrderStatus === $value) ? 'selected' : '' ?> <?= !in_array($value, $allowedStatuses, true) ? 'disabled' : '' ?>>
                             <?= view_escape($label) ?>
                         </option>
                         <?php endforeach; ?>
                     </select>
+                    <?php if (count($allowedStatuses) <= 1): ?>
+                    <input type="hidden" name="status" value="<?= view_escape($currentOrderStatus) ?>">
+                    <?php endif; ?>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold" for="order-detail-payment-status">Trạng thái thanh toán</label>
-                    <select class="form-select" id="order-detail-payment-status" name="payment_status">
+                    <select class="form-select" id="order-detail-payment-status" name="payment_status" <?= count($allowedPayments) <= 1 ? 'disabled' : '' ?>>
                         <?php foreach ($paymentStatusLabels as $value => $label): ?>
-                        <option value="<?= view_escape($value) ?>" <?= (($order['payment_status'] ?? '') === $value) ? 'selected' : '' ?>>
+                        <option value="<?= view_escape($value) ?>" <?= ($currentPaymentStatus === $value) ? 'selected' : '' ?> <?= !in_array($value, $allowedPayments, true) ? 'disabled' : '' ?>>
                             <?= view_escape($label) ?>
                         </option>
                         <?php endforeach; ?>
                     </select>
+                    <?php if (count($allowedPayments) <= 1): ?>
+                    <input type="hidden" name="payment_status" value="<?= view_escape($currentPaymentStatus) ?>">
+                    <?php endif; ?>
                 </div>
                 <div class="col-md-3">
-                    <button class="btn btn-danger brand-red-button btn-wine w-100 text-nowrap" type="submit">
+                    <button class="btn btn-danger brand-red-button btn-wine w-100 text-nowrap" type="submit" <?= $isOrderLocked ? 'disabled' : '' ?>>
                         <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Lưu trạng thái
                     </button>
                 </div>
                 <div class="col-12">
-                    <div class="form-text">Luồng xử lý chính: Chờ duyệt → Đang giao → Đã giao. Hủy đơn sẽ tự động hoàn lại tồn kho.</div>
+                    <div class="form-text">
+                        <?= $isOrderLocked
+                            ? 'Đơn hàng đã ở trạng thái kết thúc, không thể thay đổi ngược lại.'
+                            : 'Luồng xử lý một chiều: Chờ duyệt → Đang giao → Đã giao (hoặc Đã hủy để hoàn tồn kho).' ?>
+                    </div>
                 </div>
             </form>
         </section>
@@ -127,9 +144,13 @@ $paymentStatusLabels = [
                 <div class="small text-secondary">Điện thoại</div>
                 <a href="tel:<?= view_escape($order['phone'] ?? '') ?>"><?= view_escape($order['phone'] ?? '') ?></a>
             </div>
-            <div>
+            <div class="mb-3">
                 <div class="small text-secondary">Địa chỉ giao hàng</div>
                 <div><?= nl2br(view_escape($order['address'] ?? '')) ?></div>
+            </div>
+            <div>
+                <div class="small text-secondary">Ghi chú của khách</div>
+                <div><?= !empty($order['note']) ? nl2br(view_escape($order['note'])) : '<span class="text-muted">Không có ghi chú</span>' ?></div>
             </div>
         </section>
 

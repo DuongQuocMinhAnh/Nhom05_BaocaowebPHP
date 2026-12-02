@@ -44,6 +44,11 @@ foreach (($orders ?? []) as $o) {
             <div class="small text-secondary mb-3">
                 <strong>Người nhận:</strong> <?= view_escape($selectedOrder['customer_name']) ?> · <?= view_escape($selectedOrder['phone']) ?> · <?= view_escape($selectedOrder['address']) ?>
             </div>
+            <?php if (!empty($selectedOrder['note'])): ?>
+            <div class="alert alert-light border small mb-3">
+                <strong>Ghi chú cho cửa hàng:</strong> <?= nl2br(view_escape($selectedOrder['note'])) ?>
+            </div>
+            <?php endif; ?>
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">
                     <thead class="table-light">
@@ -86,6 +91,7 @@ foreach (($orders ?? []) as $o) {
                             <th scope="col">Mã đơn</th>
                             <th scope="col">Ngày đặt</th>
                             <th scope="col">Người nhận</th>
+                            <th scope="col">Ghi chú</th>
                             <th scope="col">Tổng tiền</th>
                             <th scope="col">Thanh toán</th>
                             <th scope="col">Giao hàng</th>
@@ -101,6 +107,7 @@ foreach (($orders ?? []) as $o) {
                                 <div class="fw-semibold"><?= view_escape($order['customer_name']) ?></div>
                                 <div class="small text-secondary text-muted-soft"><?= view_escape($order['phone']) ?></div>
                             </td>
+                            <td class="small text-secondary text-muted-soft"><?= !empty($order['note']) ? view_escape($order['note']) : '—' ?></td>
                             <td class="fw-bold text-danger brand-red-text text-nowrap"><?= number_format((float)$order['total_amount'], 0, ',', '.') ?>₫</td>
                             <td>
                                 <span class="badge rounded-pill <?= ($order['payment_status'] ?? '') === 'Đã thanh toán' ? 'text-bg-success' : 'text-bg-warning' ?>">

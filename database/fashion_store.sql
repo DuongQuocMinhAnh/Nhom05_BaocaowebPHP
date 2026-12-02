@@ -57,6 +57,7 @@ CREATE TABLE `orders` (
     `email` VARCHAR(150) NOT NULL,
     `phone` VARCHAR(20) NOT NULL,
     `address` VARCHAR(255) NOT NULL,
+    `note` TEXT NULL,
     `total_amount` DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
     `payment_method` ENUM('COD', 'Banking', 'Momo', 'VNPAY') NOT NULL DEFAULT 'COD',
     `payment_status` ENUM('Chưa thanh toán', 'Đã thanh toán') NOT NULL DEFAULT 'Chưa thanh toán',
@@ -168,11 +169,11 @@ INSERT INTO `product_variants` (`id`, `product_id`, `size`, `color`, `stock_quan
 (27, 11, 'Mini', 'Kem', 0); 
 
 -- 4. Dữ liệu mẫu bảng ORDERS (Đủ các trạng thái theo yêu cầu: Chờ duyệt, Đang giao, Đã giao, Đã hủy)
-INSERT INTO `orders` (`id`, `user_id`, `customer_name`, `email`, `phone`, `address`, `total_amount`, `payment_method`, `payment_status`, `status`, `created_at`) VALUES
-(1, 3, 'Nguyễn Văn An', 'annguyen@gmail.com', '0912345678', 'Số 123 Cầu Giấy, Hà Nội', 850000.00, 'COD', 'Chưa thanh toán', 'Chờ duyệt', NOW()),
-(2, 4, 'Nguyễn Thị Nhung', 'nhungnguyen@gmail.com', '0987123456', 'Số 45 Nguyễn Trãi, Thanh Xuân, Hà Nội', 620000.00, 'Banking', 'Đã thanh toán', 'Đang giao', NOW()),
-(3, 5, 'Lê Thị Lan', 'lanle@gmail.com', '0933333333', 'Quận 1, TP. Hồ Chí Minh', 500000.00, 'Momo', 'Đã thanh toán', 'Đã giao', NOW()),
-(4, 2, 'Quỳnh', 'quynh@gmail.com', '0987654321', 'Cao Lãnh, Đồng Tháp', 180000.00, 'COD', 'Chưa thanh toán', 'Đã hủy', NOW());
+INSERT INTO `orders` (`id`, `user_id`, `customer_name`, `email`, `phone`, `address`, `note`, `total_amount`, `payment_method`, `payment_status`, `status`, `created_at`) VALUES
+(1, 3, 'Nguyễn Văn An', 'annguyen@gmail.com', '0912345678', 'Số 123 Cầu Giấy, Hà Nội', 'Giao giờ hành chính giúp mình.', 850000.00, 'COD', 'Chưa thanh toán', 'Chờ duyệt', NOW()),
+(2, 4, 'Nguyễn Thị Nhung', 'nhungnguyen@gmail.com', '0987123456', 'Số 45 Nguyễn Trãi, Thanh Xuân, Hà Nội', NULL, 620000.00, 'Banking', 'Đã thanh toán', 'Đang giao', NOW()),
+(3, 5, 'Lê Thị Lan', 'lanle@gmail.com', '0933333333', 'Quận 1, TP. Hồ Chí Minh', 'Gọi trước khi giao 15 phút.', 500000.00, 'Momo', 'Đã thanh toán', 'Đã giao', NOW()),
+(4, 2, 'Quỳnh', 'quynh@gmail.com', '0987654321', 'Cao Lãnh, Đồng Tháp', NULL, 180000.00, 'COD', 'Chưa thanh toán', 'Đã hủy', NOW());
 
 -- 5. Dữ liệu mẫu bảng ORDER_ITEMS (Chi tiết đơn hàng kèm snapshot tên sản phẩm, size, màu và giá lúc mua)
 INSERT INTO `order_items` (`id`, `order_id`, `variant_id`, `product_name`, `size`, `color`, `quantity`, `price`) VALUES

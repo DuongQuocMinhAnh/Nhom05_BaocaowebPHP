@@ -407,4 +407,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // 10. Bật/tắt hiển thị mật khẩu qua checkbox
+    document.querySelectorAll('input[data-toggle-password]').forEach(function (checkbox) {
+        checkbox.addEventListener('change', function () {
+            const selector = checkbox.getAttribute('data-toggle-password');
+            if (!selector) return;
+            document.querySelectorAll(selector).forEach(function (input) {
+                input.type = checkbox.checked ? 'text' : 'password';
+            });
+        });
+    });
+
 });

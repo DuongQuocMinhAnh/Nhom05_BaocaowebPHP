@@ -31,8 +31,8 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1" <?= !empty($rememberChecked) ? 'checked' : '' ?>>
-                                <label class="form-check-label small" for="remember">Ghi nhớ đăng nhập</label>
+                                <input class="form-check-input" type="checkbox" id="show-login-password" data-toggle-password="#password">
+                                <label class="form-check-label small" for="show-login-password">Hiện mật khẩu</label>
                             </div>
                             <a class="small text-danger brand-red-text text-decoration-none" href="?action=forgot_password">Quên mật khẩu?</a>
                         </div>

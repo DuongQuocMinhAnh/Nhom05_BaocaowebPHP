@@ -9,6 +9,11 @@
                         <h1 class="h2 fw-bold mt-2">TẠO TÀI KHOẢN</h1>
                         <p class="small text-secondary text-muted-soft">Lưu thông tin giao hàng và theo dõi hành trình đơn hàng.</p>
                     </div>
+                    <?php if (!empty($notice)): ?>
+                    <div class="alert alert-warning" role="status">
+                        <i class="bi bi-info-circle me-1" aria-hidden="true"></i><?= view_escape($notice) ?>
+                    </div>
+                    <?php endif; ?>
                     <?php if (!empty($error)): ?>
                     <div class="alert alert-danger" role="alert">
                         <?= view_escape($error) ?>
@@ -52,6 +57,12 @@
                             <div class="col-md-6">
                                 <label for="confirm_password" class="form-label">Nhập lại mật khẩu *</label>
                                 <input class="form-control" id="confirm_password" name="confirm_password" type="password" minlength="8" autocomplete="new-password" required>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="show-register-passwords" data-toggle-password="#password,#confirm_password">
+                                    <label class="form-check-label small" for="show-register-passwords">Hiện mật khẩu</label>
+                                </div>
                             </div>
                         </div>
                         <div class="form-check my-4">

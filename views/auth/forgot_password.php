@@ -58,9 +58,13 @@
                             <input class="form-control" id="new-password" name="password" type="password" minlength="8" autocomplete="new-password" required>
                             <div class="form-text">Tối thiểu 8 ký tự.</div>
                         </div>
-                        <div class="mb-4">
+                        <div class="mb-3">
                             <label for="confirm-new-password" class="form-label">Nhập lại mật khẩu mới *</label>
                             <input class="form-control" id="confirm-new-password" name="confirm_password" type="password" minlength="8" autocomplete="new-password" required>
+                        </div>
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="show-reset-passwords" data-toggle-password="#new-password,#confirm-new-password">
+                            <label class="form-check-label small" for="show-reset-passwords">Hiện mật khẩu</label>
                         </div>
                         <button class="btn btn-danger brand-red-button btn-wine btn-lg w-100" type="submit">Đặt lại mật khẩu</button>
                         <div class="text-center mt-3">

@@ -76,7 +76,7 @@ foreach ($catalogMap as $subs) {
                 <div class="col-md-8">
                     <label for="image" class="form-label fw-semibold small">Ảnh sản phẩm</label>
                     <input id="image" name="image" class="form-control" type="file" accept="image/jpeg,image/png,image/webp">
-                    <div class="form-text">Hỗ trợ JPG, PNG hoặc WebP. Để trống nếu giữ nguyên ảnh hiện tại.</div>
+                    <div class="form-text">Hỗ trợ JPG, PNG hoặc WebP (tối đa 2MB). Để trống nếu giữ nguyên ảnh hiện tại.</div>
                     <?php if (!empty($editingProduct['image'])): ?>
                     <div class="d-flex align-items-center gap-2 mt-2">
                         <img src="<?= view_escape($editingProduct['image']) ?>" alt="" width="44" height="44" class="rounded object-fit-cover border bg-light">

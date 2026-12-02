@@ -213,6 +213,81 @@ class AdminController
         include __DIR__ . '/../views/admin/products.php';
     }
 
+    private function redirectProductEditor(int $id, string $message, string $type = 'danger'): never
+    {
+        $this->setFlash($message, $type);
+        $redirect = BASE_URL . '?action=admin_products' . ($id > 0 ? '&edit=' . $id : '');
+        header('Location: ' . $redirect);
+        exit;
+    }
+
+    private function handleProductImageUpload(int $productId): ?string
+    {
+        $fileError = $_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE;
+        if ($fileError === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+
+        if ($fileError === UPLOAD_ERR_INI_SIZE || $fileError === UPLOAD_ERR_FORM_SIZE) {
+            $this->redirectProductEditor($productId, 'Dung lượng ảnh vượt quá giới hạn cho phép (tối đa 2MB).');
+        }
+        if ($fileError !== UPLOAD_ERR_OK) {
+            $this->redirectProductEditor($productId, 'Tải ảnh lên thất bại (mã lỗi ' . (int)$fileError . ').');
+        }
+
+        $tmpName = (string)($_FILES['image']['tmp_name'] ?? '');
+        $fileSize = (int)($_FILES['image']['size'] ?? 0);
+        $maxBytes = 2 * 1024 * 1024; // 2MB
+
+        if ($tmpName === '' || !is_uploaded_file($tmpName)) {
+            $this->redirectProductEditor($productId, 'Tệp ảnh tải lên không hợp lệ.');
+        }
+        if ($fileSize <= 0 || $fileSize > $maxBytes) {
+            $this->redirectProductEditor($productId, 'Dung lượng ảnh phải lớn hơn 0 và không vượt quá 2MB.');
+        }
+
+        $allowedMimeToExt = [
+            'image/jpeg' => ['jpg', 'jpeg'],
+            'image/png'  => ['png'],
+            'image/webp' => ['webp'],
+        ];
+        $ext = strtolower(pathinfo((string)($_FILES['image']['name'] ?? ''), PATHINFO_EXTENSION));
+
+        // Kiểm tra nội dung ảnh thực sự bằng getimagesize và finfo thay vì chỉ tin đuôi file
+        $imageInfo = @getimagesize($tmpName);
+        if ($imageInfo === false || empty($imageInfo[0]) || empty($imageInfo[1])) {
+            $this->redirectProductEditor($productId, 'Tệp tải lên không phải là hình ảnh hợp lệ (JPG, PNG hoặc WebP).');
+        }
+
+        $detectedMime = $imageInfo['mime'] ?? '';
+        if (class_exists('finfo')) {
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $finfoMime = $finfo->file($tmpName);
+            if ($finfoMime !== false) {
+                $detectedMime = $finfoMime;
+            }
+        }
+
+        if (!isset($allowedMimeToExt[$detectedMime]) || !in_array($ext, $allowedMimeToExt[$detectedMime], true)) {
+            $this->redirectProductEditor($productId, 'Định dạng ảnh không hợp lệ hoặc không khớp nội dung (chỉ hỗ trợ JPG, PNG, WebP).');
+        }
+
+        $uploadDir = __DIR__ . '/../assets/uploads/';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0777, true);
+        }
+
+        $canonicalExt = $allowedMimeToExt[$detectedMime][0];
+        $fileName = time() . '_' . bin2hex(random_bytes(6)) . '.' . $canonicalExt;
+        $targetFile = $uploadDir . $fileName;
+
+        if (!move_uploaded_file($tmpName, $targetFile)) {
+            $this->redirectProductEditor($productId, 'Không thể lưu file ảnh tải lên.');
+        }
+
+        return 'assets/uploads/' . $fileName;
+    }
+
     // Lưu sản phẩm (Thêm mới hoặc Cập nhật)
     public function admin_product_save(): void
     {
@@ -228,45 +303,10 @@ class AdminController
             $description = trim($_POST['description'] ?? '');
 
             if ($name === '' || $category === '' || $subCategory === '' || $price < 0) {
-                $this->setFlash('Vui lòng nhập đầy đủ tên, danh mục, phân loại và giá bán hợp lệ.', 'danger');
-                $redirect = BASE_URL . '?action=admin_products' . ($id > 0 ? '&edit=' . $id : '');
-                header('Location: ' . $redirect);
-                exit;
+                $this->redirectProductEditor($id, 'Vui lòng nhập đầy đủ tên, danh mục, phân loại và giá bán hợp lệ.');
             }
 
-            // Xử lý upload ảnh nếu có
-            $imagePath = null;
-            $fileError = $_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE;
-            if ($fileError !== UPLOAD_ERR_NO_FILE) {
-                if ($fileError !== UPLOAD_ERR_OK) {
-                    $this->setFlash('Tải ảnh lên thất bại (mã lỗi ' . (int)$fileError . ').', 'danger');
-                    $redirect = BASE_URL . '?action=admin_products' . ($id > 0 ? '&edit=' . $id : '');
-                    header('Location: ' . $redirect);
-                    exit;
-                }
-                $allowedExt = ['jpg', 'jpeg', 'png', 'webp'];
-                $ext = strtolower(pathinfo((string)($_FILES['image']['name'] ?? ''), PATHINFO_EXTENSION));
-                if (!in_array($ext, $allowedExt, true)) {
-                    $this->setFlash('Chỉ hỗ trợ ảnh định dạng JPG, PNG hoặc WebP.', 'danger');
-                    $redirect = BASE_URL . '?action=admin_products' . ($id > 0 ? '&edit=' . $id : '');
-                    header('Location: ' . $redirect);
-                    exit;
-                }
-                $uploadDir = __DIR__ . '/../assets/uploads/';
-                if (!is_dir($uploadDir)) {
-                    mkdir($uploadDir, 0777, true);
-                }
-                $safeName = preg_replace('/[^a-zA-Z0-9._-]/', '_', basename((string)$_FILES['image']['name']));
-                $fileName = time() . '_' . $safeName;
-                $targetFile = $uploadDir . $fileName;
-                if (!move_uploaded_file($_FILES['image']['tmp_name'], $targetFile)) {
-                    $this->setFlash('Không thể lưu file ảnh tải lên.', 'danger');
-                    $redirect = BASE_URL . '?action=admin_products' . ($id > 0 ? '&edit=' . $id : '');
-                    header('Location: ' . $redirect);
-                    exit;
-                }
-                $imagePath = 'assets/uploads/' . $fileName;
-            }
+            $imagePath = $this->handleProductImageUpload($id);
 
             if ($id > 0) {
                 if ($imagePath === null) {

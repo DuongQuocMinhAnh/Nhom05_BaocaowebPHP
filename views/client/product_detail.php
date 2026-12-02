@@ -3,6 +3,8 @@ $product = (isset($product) && is_array($product)) ? $product : [];
 $variants = (isset($variants) && is_array($variants)) ? $variants : [];
 $pageTitle = (!empty($product['name']) ? $product['name'] : 'Không tìm thấy sản phẩm') . ' — FASHIONSHOP';
 $activePage = 'collection';
+$sessionUser = $_SESSION['user'] ?? null;
+$isAdminUser = ($sessionUser !== null && ($sessionUser['role'] ?? '') === 'admin');
 include __DIR__ . '/../layouts/header.php';
 ?>
 <main class="py-4 py-lg-5">
@@ -105,13 +107,28 @@ include __DIR__ . '/../layouts/header.php';
                     <div class="row align-items-end g-3">
                         <div class="col-4">
                             <label for="quantity" class="form-label">Số lượng</label>
-                            <input class="form-control" id="quantity" name="quantity" type="number" min="1" value="1" max="99" required>
+                            <input class="form-control" id="quantity" name="quantity" type="number" min="1" value="1" max="99" <?= $isAdminUser ? 'disabled' : 'required' ?>>
                         </div>
                         <div class="col-8">
+                            <?php if ($isAdminUser): ?>
+                            <button class="btn btn-secondary btn-lg w-100" type="button" disabled>
+                                Tài khoản Admin không thể mua hàng
+                            </button>
+                            <?php else: ?>
                             <button class="btn btn-danger brand-red-button btn-wine btn-lg w-100" id="add-to-cart" type="submit" disabled>
                             <span class="me-2" aria-hidden="true">＋</span>Thêm vào giỏ hàng</button>
+                            <?php endif; ?>
                         </div>
                     </div>
+                    <?php if ($isAdminUser): ?>
+                    <div class="alert alert-warning small mt-3 mb-0" role="status">
+                        <i class="bi bi-shield-exclamation me-1" aria-hidden="true"></i>Bạn đang đăng nhập bằng tài khoản Quản trị viên. Vui lòng sử dụng tài khoản khách hàng để mua sắm.
+                    </div>
+                    <?php elseif ($sessionUser === null): ?>
+                    <div class="small text-secondary text-muted-soft mt-2">
+                        Cần có tài khoản khách hàng để mua hàng. Chưa có tài khoản? <a href="?action=register" class="text-danger brand-red-text fw-semibold">Đăng ký ngay</a>
+                    </div>
+                    <?php endif; ?>
                     <div class="small text-danger brand-red-text mt-2" id="variant-error" aria-live="polite">
                     </div>
                 </form>

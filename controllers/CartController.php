@@ -67,9 +67,28 @@ class CartController
         return $this;
     }
 
+    // Chỉ cho phép tài khoản khách hàng (role = 'user') đã đăng nhập thực hiện giỏ hàng & đặt hàng
+    private function requireCustomerUser(): void
+    {
+        if ($this->currentUser === null) {
+            $_SESSION['auth_register_notice'] = 'Vui lòng đăng ký tài khoản khách hàng (hoặc đăng nhập) để thêm sản phẩm và mua hàng.';
+            header('Location: ' . BASE_URL . '?action=register');
+            exit;
+        }
+
+        if (($this->currentUser['role'] ?? '') !== 'user') {
+            unset($_SESSION['cart']);
+            $_SESSION['admin_flash'] = 'Tài khoản quản trị viên không thể thực hiện mua hàng. Vui lòng sử dụng tài khoản khách hàng.';
+            $_SESSION['admin_flash_type'] = 'warning';
+            header('Location: ' . BASE_URL . '?action=admin_dashboard');
+            exit;
+        }
+    }
+
     // 1. Xem giỏ hàng
     public function cart(): void
     {
+        $this->requireCustomerUser();
         $cartItems = $_SESSION['cart'] ?? [];
         $subtotal = 0;
         foreach ($cartItems as $item) {
@@ -84,6 +103,7 @@ class CartController
     // 2. Thêm vào giỏ hàng
     public function add_to_cart(): void
     {
+        $this->requireCustomerUser();
         $variantId = (int)($_POST['variant_id'] ?? 0);
         $quantity  = (int)($_POST['quantity'] ?? 1);
 
@@ -133,6 +153,7 @@ class CartController
     // 3. Cập nhật số lượng
     public function update_cart(): void
     {
+        $this->requireCustomerUser();
         $variantId = (int)($_POST['variant_id'] ?? $_POST['key'] ?? 0);
         $quantity  = (int)($_POST['quantity'] ?? 1);
 
@@ -170,6 +191,7 @@ class CartController
     // 4. Xóa 1 món khỏi giỏ
     public function remove_cart(): void
     {
+        $this->requireCustomerUser();
         $variantId = (int)($_POST['variant_id'] ?? $_GET['variant_id'] ?? $_GET['key'] ?? 0);
         if ($variantId > 0 && isset($_SESSION['cart'][$variantId])) {
             unset($_SESSION['cart'][$variantId]);
@@ -186,6 +208,7 @@ class CartController
     // 5. Trang thanh toán
     public function checkout(): void
     {
+        $this->requireCustomerUser();
         $cartItems = $_SESSION['cart'] ?? [];
         if (empty($cartItems)) {
             header('Location: ' . BASE_URL . '?action=cart');
@@ -212,6 +235,7 @@ class CartController
     // 6. Lưu đơn hàng
     public function place_order(): void
     {
+        $this->requireCustomerUser();
         $cartItems = $_SESSION['cart'] ?? [];
 
         // Kiểm tra giỏ hàng rỗng
@@ -276,6 +300,7 @@ class CartController
             'email'          => $email,
             'phone'          => $phone,
             'address'        => $address,
+            'note'           => $note !== '' ? $note : null,
             'total_amount'   => $total,
             'payment_method' => $paymentMethod,
             'payment_status' => $paymentStatus,
@@ -284,12 +309,6 @@ class CartController
 
         try {
             $orderId = $this->orderModel->createOrderWithTransaction($orderData, $cartItems);
-
-            // Lưu mã đơn phiên hiện tại nếu khách đặt hàng không đăng nhập
-            if (empty($this->currentUser)) {
-                $_SESSION['guest_order_ids'] = $_SESSION['guest_order_ids'] ?? [];
-                $_SESSION['guest_order_ids'][] = $orderId;
-            }
 
             // Xóa giỏ hàng sau khi đặt thành công
             unset($_SESSION['cart']);
@@ -309,26 +328,20 @@ class CartController
     // 7. Lịch sử đơn hàng của khách
     public function my_orders(): void
     {
-        $guestOrderIds = $_SESSION['guest_order_ids'] ?? [];
-        if ($this->currentUser === null && empty($guestOrderIds)) {
+        if ($this->currentUser === null) {
             header('Location: ' . BASE_URL . '?action=login');
+            exit;
+        }
+
+        if (($this->currentUser['role'] ?? '') !== 'user') {
+            header('Location: ' . BASE_URL . '?action=admin_orders');
             exit;
         }
 
         $flashMessage = $_SESSION['order_flash'] ?? null;
         unset($_SESSION['order_flash']);
 
-        if ($this->currentUser !== null) {
-            $orders = $this->orderModel->getOrdersByUserId((int)$this->currentUser['id']);
-        } else {
-            $orders = [];
-            foreach (array_reverse($guestOrderIds) as $guestOrderId) {
-                $guestOrder = $this->orderModel->getOrderById((int)$guestOrderId);
-                if ($guestOrder) {
-                    $orders[] = $guestOrder;
-                }
-            }
-        }
+        $orders = $this->orderModel->getOrdersByUserId((int)$this->currentUser['id']);
 
         // Nạp chi tiết sản phẩm cho từng đơn hàng để hiển thị đầy đủ
         foreach ($orders as &$order) {

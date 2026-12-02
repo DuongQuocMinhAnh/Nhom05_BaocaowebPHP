@@ -5,6 +5,7 @@ require_once __DIR__ . '/../config/database.php';
 class OrderModel
 {
     private PDO $db;
+    private static bool $noteColumnChecked = false;
 
     // Các thuộc tính cơ bản của thực thể Order
     private ?int $id = null;
@@ -13,6 +14,7 @@ class OrderModel
     private ?string $email = null;
     private ?string $phone = null;
     private ?string $address = null;
+    private ?string $note = null;
     private float $total_amount = 0.0;
     private string $payment_method = 'COD';
     private string $payment_status = 'Chưa thanh toán';
@@ -23,6 +25,20 @@ class OrderModel
     {
         // Lấy kết nối PDO dùng chung qua Database::getConnection()
         $this->db = Database::getConnection();
+        $this->ensureNoteColumnExists();
+    }
+
+    private function ensureNoteColumnExists(): void
+    {
+        if (self::$noteColumnChecked) {
+            return;
+        }
+        self::$noteColumnChecked = true;
+
+        $stmt = $this->db->query("SHOW COLUMNS FROM `orders` LIKE 'note'");
+        if (!$stmt->fetch()) {
+            $this->db->exec("ALTER TABLE `orders` ADD COLUMN `note` TEXT NULL AFTER `address`");
+        }
     }
 
     // --- Getter & Setter ---
@@ -92,6 +108,17 @@ class OrderModel
         return $this;
     }
 
+    public function getNote(): ?string
+    {
+        return $this->note;
+    }
+
+    public function setNote(?string $note): self
+    {
+        $this->note = $note;
+        return $this;
+    }
+
     public function getTotalAmount(): float
     {
         return $this->total_amount;
@@ -147,6 +174,32 @@ class OrderModel
         return $this;
     }
 
+    // --- Quy tắc chuyển đổi trạng thái hợp lệ ---
+
+    public static function getAllowedNextStatuses(string $currentStatus): array
+    {
+        return match ($currentStatus) {
+            'Chờ duyệt' => ['Chờ duyệt', 'Đang giao', 'Đã hủy'],
+            'Đang giao' => ['Đang giao', 'Đã giao', 'Đã hủy'],
+            'Đã giao'   => ['Đã giao'],
+            'Đã hủy'    => ['Đã hủy'],
+            default     => ['Chờ duyệt', 'Đang giao', 'Đã giao', 'Đã hủy'],
+        };
+    }
+
+    public static function getAllowedNextPaymentStatuses(string $currentPaymentStatus, string $currentOrderStatus = ''): array
+    {
+        if ($currentOrderStatus === 'Đã hủy') {
+            return [$currentPaymentStatus];
+        }
+
+        return match ($currentPaymentStatus) {
+            'Đã thanh toán'   => ['Đã thanh toán'],
+            'Chưa thanh toán' => ['Chưa thanh toán', 'Đã thanh toán'],
+            default           => ['Chưa thanh toán', 'Đã thanh toán'],
+        };
+    }
+
     // --- Các phương thức xử lý cơ sở dữ liệu ---
 
     public function createOrderWithTransaction(array $orderData, array $cartItems): int
@@ -162,9 +215,9 @@ class OrderModel
 
             // Chèn bản ghi đơn hàng với đầy đủ các trường nâng cấp trong bảng orders
             $sqlOrder = "INSERT INTO orders (
-                            user_id, customer_name, email, phone, address,
+                            user_id, customer_name, email, phone, address, note,
                             total_amount, payment_method, payment_status, status
-                         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $stmtOrder = $this->db->prepare($sqlOrder);
             $stmtOrder->execute([
                 $orderData['user_id'] ?? null,
@@ -172,6 +225,7 @@ class OrderModel
                 $orderData['email'],
                 $orderData['phone'],
                 $orderData['address'],
+                $orderData['note'] ?? null,
                 $orderData['total_amount'],
                 $orderData['payment_method'] ?? 'COD',
                 $orderData['payment_status'] ?? 'Chưa thanh toán',
@@ -234,7 +288,7 @@ class OrderModel
     public function getOrdersByUserId(int $userId): array
     {
         // Lấy lịch sử đơn hàng của một người dùng (my_orders.php)
-        $sql = "SELECT id, user_id, customer_name, email, phone, address,
+        $sql = "SELECT id, user_id, customer_name, email, phone, address, note,
                        total_amount, payment_method, payment_status, status, created_at
                 FROM orders
                 WHERE user_id = ?
@@ -267,7 +321,7 @@ class OrderModel
         ?string $dateTo = null
     ): array {
         // Lấy danh sách đơn hàng cho Admin, hỗ trợ lọc theo trạng thái giao, thanh toán và khoảng ngày
-        $sql = "SELECT id, user_id, customer_name, email, phone, address,
+        $sql = "SELECT id, user_id, customer_name, email, phone, address, note,
                        total_amount, payment_method, payment_status, status, created_at
                 FROM orders";
         $where = [];
@@ -308,7 +362,7 @@ class OrderModel
     public function getOrderById(int $orderId): array|false
     {
         // Lấy thông tin chi tiết một đơn hàng theo id cho trang quản trị (order_detail.php)
-        $sql = "SELECT id, user_id, customer_name, email, phone, address,
+        $sql = "SELECT id, user_id, customer_name, email, phone, address, note,
                        total_amount, payment_method, payment_status, status, created_at
                 FROM orders
                 WHERE id = ?
@@ -326,7 +380,7 @@ class OrderModel
             // Khóa bản ghi đơn hàng trong giao dịch để kiểm tra trạng thái cũ an toàn
             $this->db->beginTransaction();
 
-            $sqlCurrent = "SELECT status FROM orders WHERE id = ? FOR UPDATE";
+            $sqlCurrent = "SELECT status, payment_status FROM orders WHERE id = ? FOR UPDATE";
             $stmtCurrent = $this->db->prepare($sqlCurrent);
             $stmtCurrent->execute([$orderId]);
             $current = $stmtCurrent->fetch();
@@ -336,9 +390,24 @@ class OrderModel
                 return false;
             }
 
-            $oldStatus = $current['status'];
+            $oldStatus = (string)$current['status'];
+            $oldPaymentStatus = (string)$current['payment_status'];
 
-            // Chỉ hoàn lại tồn kho khi chuyển sang 'Đã hủy' từ trạng thái chưa bị hủy trước đó
+            // Ràng buộc chiều chuyển trạng thái giao hàng
+            $allowedNextStatuses = self::getAllowedNextStatuses($oldStatus);
+            if (!in_array($newStatus, $allowedNextStatuses, true)) {
+                throw new RuntimeException("Không thể chuyển trạng thái đơn hàng từ \"{$oldStatus}\" sang \"{$newStatus}\".");
+            }
+
+            // Ràng buộc chiều chuyển trạng thái thanh toán
+            if ($paymentStatus !== null) {
+                $allowedNextPaymentStatuses = self::getAllowedNextPaymentStatuses($oldPaymentStatus, $oldStatus);
+                if (!in_array($paymentStatus, $allowedNextPaymentStatuses, true)) {
+                    throw new RuntimeException("Không thể chuyển trạng thái thanh toán từ \"{$oldPaymentStatus}\" sang \"{$paymentStatus}\" khi đơn đang ở trạng thái \"{$oldStatus}\".");
+                }
+            }
+
+            // Hoàn lại tồn kho khi chuyển sang 'Đã hủy' từ trạng thái chưa bị hủy trước đó
             if ($newStatus === 'Đã hủy' && $oldStatus !== 'Đã hủy') {
                 $items = $this->getOrderItems($orderId);
                 $sqlRestore = "UPDATE product_variants
@@ -349,24 +418,6 @@ class OrderModel
                 foreach ($items as $item) {
                     if (!empty($item['variant_id'])) {
                         $stmtRestore->execute([(int)$item['quantity'], (int)$item['variant_id']]);
-                    }
-                }
-            } elseif ($oldStatus === 'Đã hủy' && $newStatus !== 'Đã hủy') {
-                // Nếu khôi phục đơn từ 'Đã hủy' sang trạng thái hoạt động thì trừ lại tồn kho
-                $items = $this->getOrderItems($orderId);
-                $sqlDeduct = "UPDATE product_variants
-                              SET stock_quantity = stock_quantity - ?
-                              WHERE id = ? AND stock_quantity >= ?";
-                $stmtDeduct = $this->db->prepare($sqlDeduct);
-
-                foreach ($items as $item) {
-                    if (empty($item['variant_id'])) {
-                        throw new RuntimeException("Không thể khôi phục đơn #{$orderId} vì có biến thể sản phẩm đã bị xóa.");
-                    }
-                    $qty = (int)$item['quantity'];
-                    $stmtDeduct->execute([$qty, (int)$item['variant_id'], $qty]);
-                    if ($stmtDeduct->rowCount() === 0) {
-                        throw new RuntimeException("Biến thể #{$item['variant_id']} không đủ tồn kho để khôi phục đơn #{$orderId}.");
                     }
                 }
             }

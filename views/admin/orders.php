@@ -102,26 +102,39 @@ $hasOrderFilters = !empty($filters['status']) || !empty($filters['payment_status
                         </span>
                     </td>
                     <td>
+                        <?php
+                        $currentOrderStatus = (string)($order['status'] ?? 'Chờ duyệt');
+                        $currentPaymentStatus = (string)($order['payment_status'] ?? 'Chưa thanh toán');
+                        $allowedStatusesForRow = OrderModel::getAllowedNextStatuses($currentOrderStatus);
+                        $allowedPaymentsForRow = OrderModel::getAllowedNextPaymentStatuses($currentPaymentStatus, $currentOrderStatus);
+                        $isRowLocked = (count($allowedStatusesForRow) <= 1 && count($allowedPaymentsForRow) <= 1);
+                        ?>
                         <form action="?action=admin_order_detail" method="post" class="d-flex flex-wrap flex-xxl-nowrap gap-1">
                             <input type="hidden" name="id" value="<?= (int)$order['id'] ?>">
                             <input type="hidden" name="redirect" value="orders">
                             <label class="visually-hidden" for="status-<?= (int)$order['id'] ?>">Trạng thái giao hàng đơn #<?= (int)$order['id'] ?></label>
-                            <select class="form-select form-select-sm" id="status-<?= (int)$order['id'] ?>" name="status">
+                            <select class="form-select form-select-sm" id="status-<?= (int)$order['id'] ?>" name="status" <?= count($allowedStatusesForRow) <= 1 ? 'disabled' : '' ?>>
                                 <?php foreach ($statusLabels as $value => $label): ?>
-                                <option value="<?= view_escape($value) ?>" <?= (($order['status'] ?? '') === $value) ? 'selected' : '' ?>>
+                                <option value="<?= view_escape($value) ?>" <?= ($currentOrderStatus === $value) ? 'selected' : '' ?> <?= !in_array($value, $allowedStatusesForRow, true) ? 'disabled' : '' ?>>
                                     <?= view_escape($label) ?>
                                 </option>
                                 <?php endforeach; ?>
                             </select>
+                            <?php if (count($allowedStatusesForRow) <= 1): ?>
+                            <input type="hidden" name="status" value="<?= view_escape($currentOrderStatus) ?>">
+                            <?php endif; ?>
                             <label class="visually-hidden" for="payment-status-<?= (int)$order['id'] ?>">Trạng thái thanh toán đơn #<?= (int)$order['id'] ?></label>
-                            <select class="form-select form-select-sm" id="payment-status-<?= (int)$order['id'] ?>" name="payment_status">
+                            <select class="form-select form-select-sm" id="payment-status-<?= (int)$order['id'] ?>" name="payment_status" <?= count($allowedPaymentsForRow) <= 1 ? 'disabled' : '' ?>>
                                 <?php foreach ($paymentStatusLabels as $value => $label): ?>
-                                <option value="<?= view_escape($value) ?>" <?= (($order['payment_status'] ?? '') === $value) ? 'selected' : '' ?>>
+                                <option value="<?= view_escape($value) ?>" <?= ($currentPaymentStatus === $value) ? 'selected' : '' ?> <?= !in_array($value, $allowedPaymentsForRow, true) ? 'disabled' : '' ?>>
                                     <?= view_escape($label) ?>
                                 </option>
                                 <?php endforeach; ?>
                             </select>
-                            <button class="btn btn-sm btn-outline-secondary text-nowrap" type="submit">Lưu</button>
+                            <?php if (count($allowedPaymentsForRow) <= 1): ?>
+                            <input type="hidden" name="payment_status" value="<?= view_escape($currentPaymentStatus) ?>">
+                            <?php endif; ?>
+                            <button class="btn btn-sm btn-outline-secondary text-nowrap" type="submit" <?= $isRowLocked ? 'disabled' : '' ?>>Lưu</button>
                         </form>
                     </td>
                     <td class="text-end">
